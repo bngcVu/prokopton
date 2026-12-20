@@ -24,7 +24,7 @@ Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ h
 
 | Sản phẩm | Làm gì | Hạn chế đối với mục tiêu của dự án |
 | --- | --- | --- |
-| [Semgrep Assistant](https://semgrep.dev/docs/semgrep-assistant/overview) | Dùng LLM đọc ngữ cảnh quanh finding để tự triage báo sai; Semgrep công bố độ chính xác trên 95% khi phân loại false positive | Nền tảng thương mại, đóng; không xem được agent suy luận ra sao |
+| [Semgrep Assistant](https://semgrep.dev/docs/semgrep-assistant/overview) | Dùng LLM đọc ngữ cảnh quanh finding để tự triage báo sai; theo công bố của Semgrep, độ chính xác trên 95% khi phân loại false positive | Nền tảng thương mại, đóng; không xem được agent suy luận ra sao |
 | [GitHub Copilot Autofix](https://docs.github.com/en/code-security/concepts/code-scanning/copilot-autofix-for-code-scanning) | Sinh bản sửa cho cảnh báo CodeQL, kiểm tra lại bằng cách chạy lại CodeQL; miễn phí cho repo public | Tập trung vào sửa lỗi, không xác minh cảnh báo đúng hay sai; chỉ dùng với CodeQL |
 | [Snyk Code (Agent Fix)](https://snyk.io/blog/ai-code-security-snyk-autofix-deepcode-ai) | SAST riêng của Snyk kèm tối đa 5 gợi ý sửa cho mỗi lỗi | Engine và model độc quyền; tài liệu ghi chưa hỗ trợ sửa lỗi trải qua nhiều file |
 | **Dự án này** | Agent tự gọi tool để truy vết code qua nhiều file, kết luận lỗi thật hay báo sai, kèm bằng chứng và cách sửa | Phạm vi nhỏ (A05, rồi A01); chất lượng phụ thuộc model LLM |
@@ -224,6 +224,8 @@ Agent được chấm bằng bộ 20–30 finding A05 trên OWASP Juice Shop, m�
 
 **Mục tiêu:** agent (C) có precision cao hơn cả Semgrep thuần (A) và LLM gọi một lần (B), trong khi recall không giảm quá 10% so với A. Bảng kết quả cuối cùng đưa vào README.
 
+*Số liệu gộp:* A05 trong MVP gồm SQL injection, XSS và command injection. Với 20–30 finding, mỗi loại chỉ có vài mẫu nên số liệu tách theo loại sẽ nhiễu; dự án báo cáo số liệu gộp cho cả A05.
+
 Test đơn vị không gọi LLM thật: dùng `FakeLLMProvider` trả về câu trả lời cố định để test agent loop, tool và chain lọc.
 
 ## Rủi ro và cách xử lý
@@ -238,7 +240,7 @@ Rủi ro lớn nhất là agent kết luận sai một cách tự tin; mọi bi�
 | Code bị quét chứa prompt injection (ví dụ comment ra lệnh cho agent) | Agent bị dắt tới kết luận sai | Đặt code trong khối dữ liệu rõ ràng của prompt, dặn model coi đó là dữ liệu; tool chỉ đọc, không chạy code |
 | Lộ secret khi gửi code cho LLM | Rò rỉ khóa, mật khẩu | Chain lọc che secret trước khi gửi; chỉ quét repo của mình hoặc repo mẫu |
 | Chi phí API vượt dự kiến | Tốn tiền, không chạy hết eval | Ngân sách token cho mỗi finding; cache kết quả; dùng Ollama khi phát triển |
-| Không kịp 2 tuần | Thiếu eval hoặc demo | Giữ MVP ở A05 và CLI; A01, PR comment là mục mở rộng |
+| Không kịp 2 tuần | Thiếu eval hoặc demo | Giữ MVP ở A05 và CLI; nếu trễ, cắt theo thứ tự: cấu hình D, rồi tool find\_callers; A01, PR comment là mục mở rộng |
 
 ## Kế hoạch 2 tuần và hướng mở rộng
 
@@ -252,7 +254,6 @@ Dự án chạy trong 2 cuối tuần: cuối tuần đầu học nền tảng v
 - [ ] Viết script tool calling với tool `read_file`
 - [ ] Viết agent loop tối thiểu, trả về `Verdict` theo schema Pydantic
 - [ ] Dựng repo với `ruff`, `pytest`, interface `FindingSource` và `LLMProvider`
-- [ ] Ghi `NEXT.md`
 
 **Cuối tuần 2 (26–27/12): eval, hoàn thiện, demo**
 
