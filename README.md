@@ -1,5 +1,7 @@
 # Verifix - mô tả bài toán, cấu trúc và luồng
 
+Cập nhật: 20/12/2026
+
 ## Mô tả bài toán
 
 Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ hổng theo OWASP Top 10:2025, loại bỏ báo sai và đề xuất cách sửa ngay trên pull request.
@@ -52,8 +54,8 @@ MVP trong 2 tuần tập trung vào A05 (Injection), chạy bằng CLI, có số
 **Tiêu chí hoàn thành MVP:**
 
 1. Chạy `verifix scan <repo>` cho ra báo cáo các finding A05 đã được agent xác minh.
-2. Mỗi kết luận có verdict, độ tin cậy, dòng code làm bằng chứng và cách sửa.
-3. Bộ eval khoảng 20–30 finding có đáp án, báo cáo precision/recall so với Semgrep thuần.
+2. Mỗi kết luận có verdict, độ tin cậy, dòng code làm bằng chứng và cách sửa; mỗi bước điều tra được ghi vào file trace.
+3. Bộ eval khoảng 20–30 finding có đáp án, báo cáo precision/recall của 3 cấu hình: Semgrep thuần, LLM gọi một lần không có tool, và agent có tool.
 4. Code qua `ruff`, `mypy` và `pytest` trong CI.
 
 ## Kiến trúc tổng thể
@@ -69,8 +71,10 @@ flowchart TB
         tools["ToolRegistry<br/>read_file, search_code, find_callers"]
         runner["AgentRunner<br/>Vòng lặp ReAct, tối đa 8 bước<br/>Trả về Verdict (Pydantic)"]
         llm["LLMProvider<br/>Claude hoặc Ollama<br/>Decorator: cache, retry, đếm token"]
+        trace["Trace<br/>Log từng bước ra JSON"]
         tools <--> runner
         runner <--> llm
+        runner --> trace
     end
     chain --> runner
     runner --> report["ReportBuilder<br/>Báo cáo JSON, Markdown"]
@@ -121,6 +125,8 @@ verifix-security-agent/
 │   ├── agent/
 │   │   ├── runner.py         # agent loop (ReAct)
 │   │   ├── state.py          # trạng thái một cuộc điều tra
+│   │   ├── reflect.py        # bước tự kiểm tra kết luận
+│   │   ├── trace.py          # ghi log từng bước ra JSON
 │   │   └── prompts/a05_injection.md
 │   ├── report/
 │   │   ├── builder.py        # ReportBuilder
@@ -164,6 +170,10 @@ Mỗi module gắn với một pattern giải quyết đúng một vấn đề c
 
 **Guardrails của agent:** tool chỉ được đọc, không ghi hay chạy code; chỉ đọc file bên trong repo đang quét; secret được che trước khi gửi cho LLM; tối đa 8 bước và có ngân sách token cho mỗi finding.
 
+**Trace (monitoring agent):** mỗi lần điều tra một finding được ghi ra một file JSON gồm từng bước suy luận, tool đã gọi, kết quả tool, số token và thời gian. Trace dùng để debug khi agent kết luận sai, lấy số liệu chi phí cho eval và trình bày trong demo.
+
+**Tự kiểm tra (self-reflection):** trước khi trả `Verdict`, agent chạy thêm một bước tự phản biện: bằng chứng có đúng không, có đường đi nào của dữ liệu bị bỏ sót không. Song song, code kiểm tra các dòng được trích dẫn có thật sự tồn tại trong file. Bước này bật tắt được bằng cấu hình để đo hiệu quả trong eval.
+
 ## Luồng xử lý
 
 Mỗi finding được điều tra riêng trong một vòng lặp ReAct: LLM suy luận, gọi tool để lấy thêm bằng chứng, lặp lại đến khi đủ bằng chứng hoặc chạm giới hạn 8 bước.
@@ -178,7 +188,9 @@ flowchart TB
         decide -- "chưa" --> tool["Gọi tool (chỉ đọc)"]
         tool --> observe["Nạp kết quả tool"]
         observe --> llm
-        decide -- "đủ, hoặc hết 8 bước" --> verdict["Ghi Verdict"]
+        decide -- "đủ, hoặc hết 8 bước" --> reflect["Tự kiểm tra<br/>trích dẫn, đường đi dữ liệu"]
+        reflect -- "phát hiện thiếu sót" --> llm
+        reflect -- "ổn" --> verdict["Ghi Verdict + trace"]
     end
     next --> llm
     verdict -- "finding tiếp theo" --> next
@@ -189,7 +201,7 @@ flowchart TB
 3. Với mỗi finding, `AgentRunner` gửi cho LLM: mô tả finding, đoạn code quanh dòng bị báo, checklist A05 và danh sách tool.
 4. LLM chọn một trong hai: gọi tool (ví dụ `find_callers` để xem input đến từ đâu, có được validate không), hoặc trả về kết luận.
 5. Kết quả tool được nạp lại vào ngữ cảnh và vòng lặp tiếp tục.
-6. Khi đủ bằng chứng, agent trả về `Verdict`: `true_positive` hoặc `false_positive`, độ tin cậy, dòng code làm bằng chứng và cách sửa. Hết 8 bước mà chưa kết luận thì ghi `uncertain` để người xem lại.
+6. Khi đủ bằng chứng, agent chạy bước tự kiểm tra (trích dẫn có thật không, có đường đi dữ liệu nào bị bỏ sót không), rồi trả về `Verdict`: `true_positive` hoặc `false_positive`, độ tin cậy, dòng code làm bằng chứng và cách sửa. Hết 8 bước mà chưa kết luận thì ghi `uncertain` để người xem lại.
 7. Hết finding, `ReportBuilder` xuất báo cáo JSON và Markdown; `run_eval.py` so kết quả với nhãn để tính precision và recall.
 
 ## Đánh giá (eval)
@@ -201,7 +213,7 @@ Agent được chấm bằng bộ 20–30 finding A05 trên OWASP Juice Shop, m�
 1. Chạy Semgrep với bộ rule `p/owasp-top-ten` trên source của Juice Shop.
 2. Với mỗi finding A05, đọc code và gán nhãn `true_positive` hoặc `false_positive`, ghi lý do ngắn vào `eval/labels/juice_shop.json`.
 3. `run_eval.py` chạy agent trên từng finding rồi so với nhãn.
-4. So sánh hai cấu hình: Semgrep thuần (coi mọi finding là lỗi thật) và Semgrep kết hợp agent.
+4. So sánh các cấu hình: (A) Semgrep thuần, coi mọi finding là lỗi thật; (B) LLM gọi một lần với finding và đoạn code, không có tool; (C) agent có tool; (D) agent có tool và bước tự kiểm tra, nếu kịp làm. So sánh B với C chứng minh phần agent thật sự có giá trị.
 
 | Chỉ số | Ý nghĩa |
 | --- | --- |
@@ -211,7 +223,7 @@ Agent được chấm bằng bộ 20–30 finding A05 trên OWASP Juice Shop, m�
 | Tỉ lệ báo sai loại được | Số false positive agent loại đúng chia cho tổng false positive |
 | Chi phí và thời gian | Số token, số bước và giây trung bình cho mỗi finding |
 
-**Mục tiêu:** precision cao hơn Semgrep thuần trong khi recall không giảm quá 10%. Bảng kết quả cuối cùng đưa vào README.
+**Mục tiêu:** agent (C) có precision cao hơn cả Semgrep thuần (A) và LLM gọi một lần (B), trong khi recall không giảm quá 10% so với A. Bảng kết quả cuối cùng đưa vào README.
 
 Test đơn vị không gọi LLM thật: dùng `FakeLLMProvider` trả về câu trả lời cố định để test agent loop, tool và chain lọc.
 
@@ -246,11 +258,13 @@ Dự án chạy trong 2 cuối tuần: cuối tuần đầu học nền tảng v
 **Cuối tuần 2 (26–27/12): eval, hoàn thiện, demo**
 
 - [ ] Thêm tool `search_code` và `find_callers`
-- [ ] Gán nhãn đủ 20–30 finding, chạy `run_eval.py`, ghi bảng kết quả
+- [ ] Gán nhãn đủ 20–30 finding, chạy `run_eval.py`, so sánh 3 cấu hình A, B, C, ghi bảng kết quả
 - [ ] Refactor theo các pattern trong bảng thành phần, viết `design-patterns.md` và 2–3 ADR
 - [ ] CI chạy `ruff`, `mypy`, `pytest`
 - [ ] Viết README: bài toán, kiến trúc, cách chạy, kết quả eval
 - [ ] Quay video demo 3–5 phút
+- [ ] Ghi trace từng bước ra file JSON
+- [ ] Nếu còn thời gian: bước tự kiểm tra và cấu hình D trong eval
 
 **Hướng mở rộng sau MVP:**
 
