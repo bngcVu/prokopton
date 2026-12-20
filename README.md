@@ -1,0 +1,261 @@
+# Verifix - mô tả bài toán, cấu trúc và luồng
+
+## Mô tả bài toán
+
+Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ hổng theo OWASP Top 10:2025, loại bỏ báo sai và đề xuất cách sửa ngay trên pull request.
+
+*Phiên bản OWASP:* dự án dùng OWASP Top 10:2025, bản mới nhất của danh sách rủi ro ứng dụng web. Bản này được công bố tháng 11/2025 và hoàn thiện tháng 1/2026; năm 2026 không có bản web Top 10 mới.
+
+*Tên dự án:* **Verifix** (verify + fix), AI agent xác minh và đề xuất sửa lỗ hổng bảo mật theo OWASP Top 10:2025. Repo GitHub: `verifix-security-agent`.
+
+**Bối cảnh.** Các công cụ quét tĩnh (SAST) như Semgrep tìm lỗi dựa trên mẫu code. Chúng nhanh nhưng có hai điểm yếu lớn:
+
+- **Báo sai nhiều (false positive):** công cụ không hiểu ngữ cảnh, ví dụ input đã được validate ở hàm khác nhưng vẫn bị báo là SQL injection. Lập trình viên mất thời gian lọc và dần bỏ qua cảnh báo.
+- **Bỏ sót lỗi logic (false negative):** những lỗi như thiếu kiểm tra quyền (A01 Broken Access Control) không có mẫu cố định, nên công cụ dựa trên pattern gần như không phát hiện được.
+
+**Giải pháp.** Agent dùng LLM làm “bộ não” (gọi qua API) và một bộ tool để tự đọc file, tìm định nghĩa hàm, truy vết nơi gọi hàm. Với mỗi cảnh báo, agent tự quyết định cần xem thêm gì, thu thập bằng chứng, rồi kết luận đây là lỗi thật hay báo sai, kèm dòng code làm bằng chứng và cách sửa.
+
+**Điểm khác biệt so với một pipeline gọi LLM thông thường:** số bước và tool sử dụng thay đổi theo từng trường hợp, do agent tự quyết định. Kết quả được đo bằng precision/recall trên bộ dữ liệu có đáp án.
+
+## So sánh với sản phẩm có sẵn
+
+Ý tưởng dùng LLM để lọc báo sai và sửa lỗi đã có trong sản phẩm thương mại. Dự án không cạnh tranh với chúng, mà tái hiện ý tưởng đó dưới dạng mở: agent tự điều tra nhiều bước, đo kết quả công khai và tái lập được.
+
+| Sản phẩm | Làm gì | Hạn chế đối với mục tiêu của dự án |
+| --- | --- | --- |
+| [Semgrep Assistant](https://semgrep.dev/docs/semgrep-assistant/overview) | Dùng LLM đọc ngữ cảnh quanh finding để tự triage báo sai; Semgrep công bố độ chính xác trên 95% khi phân loại false positive | Nền tảng thương mại, đóng; không xem được agent suy luận ra sao |
+| [GitHub Copilot Autofix](https://docs.github.com/en/code-security/concepts/code-scanning/copilot-autofix-for-code-scanning) | Sinh bản sửa cho cảnh báo CodeQL, kiểm tra lại bằng cách chạy lại CodeQL; miễn phí cho repo public | Tập trung vào sửa lỗi, không xác minh cảnh báo đúng hay sai; chỉ dùng với CodeQL |
+| [Snyk Code (Agent Fix)](https://snyk.io/blog/ai-code-security-snyk-autofix-deepcode-ai) | SAST riêng của Snyk kèm tối đa 5 gợi ý sửa cho mỗi lỗi | Engine và model độc quyền; tài liệu ghi chưa hỗ trợ sửa lỗi trải qua nhiều file |
+| **Dự án này** | Agent tự gọi tool để truy vết code qua nhiều file, kết luận lỗi thật hay báo sai, kèm bằng chứng và cách sửa | Phạm vi nhỏ (A05, rồi A01); chất lượng phụ thuộc model LLM |
+
+**Điểm khác biệt:**
+
+- **Minh bạch:** mỗi bước suy luận và mỗi lần gọi tool đều được ghi lại, xem lại được.
+- **Đo được và tái lập được:** eval trên OWASP Juice Shop, ai cũng chạy lại được để kiểm chứng con số.
+- **Không khóa vào nhà cung cấp:** đổi giữa Claude, model khác hoặc model chạy local bằng Ollama qua cấu hình.
+- **Hướng tới lỗi logic:** A01 Broken Access Control là chỗ công cụ dựa trên pattern yếu nhất, và là bước mở rộng sau MVP.
+
+## Mục tiêu và phạm vi MVP
+
+MVP trong 2 tuần tập trung vào A05 (Injection), chạy bằng CLI, có số liệu eval trên OWASP Juice Shop. A01 là mục tiêu mở rộng nếu còn thời gian.
+
+| Hạng mục | Trong MVP | Để sau |
+| --- | --- | --- |
+| Hạng mục OWASP | A05 Injection (SQL injection, XSS, command injection) | A01 Broken Access Control, A03 Supply Chain, A10 Exceptional Conditions |
+| Số agent | 1 agent với vòng lặp ReAct | Orchestrator, agent chuyên trách, reviewer agent |
+| Đầu vào | Kết quả Semgrep trên một repo local | Webhook từ pull request |
+| Đầu ra | Báo cáo JSON và Markdown | Comment lên PR, SARIF lên GitHub Security, dashboard |
+| Lưu trữ | File JSON | PostgreSQL |
+| Hạ tầng | CLI, GitHub Actions cho CI của dự án | FastAPI, Redis queue, worker |
+| Ngôn ngữ code được phân tích | JavaScript/TypeScript (Juice Shop) | Python và ngôn ngữ khác |
+
+**Tiêu chí hoàn thành MVP:**
+
+1. Chạy `verifix scan <repo>` cho ra báo cáo các finding A05 đã được agent xác minh.
+2. Mỗi kết luận có verdict, độ tin cậy, dòng code làm bằng chứng và cách sửa.
+3. Bộ eval khoảng 20–30 finding có đáp án, báo cáo precision/recall so với Semgrep thuần.
+4. Code qua `ruff`, `mypy` và `pytest` trong CI.
+
+## Kiến trúc tổng thể
+
+Hệ thống có ba tầng: lấy và lọc finding, agent điều tra, rồi xuất báo cáo và đo kết quả.
+
+```mermaid
+flowchart TB
+    repo["Repo cần quét<br/>Juice Shop (TS/JS)"] --> semgrep["Semgrep<br/>p/owasp-top-ten"]
+    semgrep --> adapter["SemgrepAdapter<br/>JSON thành Finding"]
+    adapter --> chain["Chain lọc<br/>Dedupe, test, secret"]
+    subgraph core["Agent core"]
+        tools["ToolRegistry<br/>read_file, search_code, find_callers"]
+        runner["AgentRunner<br/>Vòng lặp ReAct, tối đa 8 bước<br/>Trả về Verdict (Pydantic)"]
+        llm["LLMProvider<br/>Claude hoặc Ollama<br/>Decorator: cache, retry, đếm token"]
+        tools <--> runner
+        runner <--> llm
+    end
+    chain --> runner
+    runner --> report["ReportBuilder<br/>Báo cáo JSON, Markdown"]
+    report --> repository["FindingRepository<br/>Lịch sử, file JSON"]
+    report --> evalh["Eval harness<br/>Precision, recall, F1"]
+```
+
+Finding đi từ Semgrep qua `SemgrepAdapter` và chain lọc vào `AgentRunner`. Agent gọi tool và LLM qua lại cho đến khi có kết luận, rồi `ReportBuilder` lưu kết quả và đưa sang eval để chấm điểm.
+
+## Cấu trúc thư mục
+
+Code chia theo trách nhiệm: mỗi thư mục trong `src/verifix/` là một module độc lập, giao tiếp với nhau qua interface trong file `base.py`.
+
+```text
+verifix-security-agent/
+├── pyproject.toml            # dependencies, cấu hình ruff, mypy, pytest
+├── README.md
+├── .github/workflows/ci.yml  # lint + type check + test mỗi lần push
+├── docs/
+│   ├── mindmap.xmind         # phân rã top-down
+│   ├── design-patterns.md    # vì sao dùng từng pattern
+│   └── adr/                  # Architecture Decision Records
+├── src/verifix/
+│   ├── cli.py                # lệnh: verifix scan <repo>
+│   ├── config.py             # đọc config, API key từ biến môi trường
+│   ├── domain/
+│   │   └── models.py         # Finding, Evidence, Verdict (Pydantic)
+│   ├── sources/              # lấy finding từ công cụ quét
+│   │   ├── base.py           # interface FindingSource
+│   │   ├── semgrep.py        # SemgrepAdapter
+│   │   └── factory.py        # chọn source theo config
+│   ├── preprocess/           # lọc và làm sạch finding
+│   │   ├── chain.py          # Handler cơ sở
+│   │   ├── dedupe.py
+│   │   ├── skip_tests.py
+│   │   └── mask_secrets.py
+│   ├── llm/
+│   │   ├── base.py           # interface LLMProvider
+│   │   ├── anthropic.py
+│   │   ├── ollama.py
+│   │   └── decorators.py     # cache, retry, đếm token
+│   ├── tools/                # tool agent được phép gọi
+│   │   ├── base.py           # interface Tool
+│   │   ├── registry.py
+│   │   ├── read_file.py
+│   │   ├── search_code.py
+│   │   └── find_callers.py
+│   ├── agent/
+│   │   ├── runner.py         # agent loop (ReAct)
+│   │   ├── state.py          # trạng thái một cuộc điều tra
+│   │   └── prompts/a05_injection.md
+│   ├── report/
+│   │   ├── builder.py        # ReportBuilder
+│   │   └── renderers.py      # JSON, Markdown
+│   └── storage/
+│       └── repository.py     # FindingRepository (file JSON)
+├── eval/
+│   ├── labels/juice_shop.json  # đáp án do mình gán
+│   ├── run_eval.py
+│   └── metrics.py            # precision, recall, F1
+└── tests/
+    ├── fixtures/             # output Semgrep mẫu, file code mẫu
+    └── unit/
+```
+
+Quy ước: logic nghiệp vụ chỉ phụ thuộc vào interface trong `base.py`, không import trực tiếp `semgrep.py` hay `anthropic.py`. Nhờ đó có thể mock trong test và thêm công cụ mới mà không sửa code cũ.
+
+## Thành phần chính và design patterns
+
+Mỗi module gắn với một pattern giải quyết đúng một vấn đề cụ thể, không thêm pattern chỉ để cho đủ số.
+
+| Module | Trách nhiệm | Pattern | Vấn đề pattern giải quyết |
+| --- | --- | --- | --- |
+| `sources/` | Đọc output của Semgrep, đổi về `Finding` | Adapter, Factory Method | Thêm CodeQL hay Bandit mà không sửa agent |
+| `preprocess/` | Bỏ trùng, bỏ file test, che secret | Chain of Responsibility | Thêm hoặc đổi thứ tự bước lọc mà không sửa bước khác |
+| `llm/` | Gọi LLM, trả về tool call hoặc câu trả lời | Strategy | Đổi Claude sang Ollama chỉ bằng config |
+| `llm/decorators.py` | Cache, retry, đếm token và chi phí | Decorator | Thêm tính năng phụ mà không sửa provider |
+| `tools/` | Đọc file, tìm code, tìm nơi gọi hàm | Command, Registry | Mỗi tool là một đối tượng có schema, dễ thêm và dễ test |
+| `agent/runner.py` | Vòng lặp điều tra một finding | Template Method | Khung chung, mỗi hạng mục OWASP chỉ đổi prompt và tool |
+| `agent/state.py` | Theo dõi bước, giới hạn, kết luận | State | Rõ ràng khi nào agent tiếp tục, dừng hay hết ngân sách |
+| `report/` | Dựng báo cáo JSON, Markdown | Builder | Dựng báo cáo từng phần, nhiều định dạng |
+| `storage/` | Lưu và đọc lịch sử finding | Repository | Đổi file JSON sang PostgreSQL mà không sửa logic |
+
+**SOLID thể hiện ở đâu:**
+
+- **Single Responsibility:** mỗi tool, mỗi handler trong chain chỉ làm một việc.
+- **Open/Closed:** thêm nguồn quét, LLM provider hay tool mới bằng cách thêm class, không sửa class cũ.
+- **Liskov Substitution:** mọi `LLMProvider` thay thế được cho nhau, kể cả `FakeLLMProvider` dùng trong test.
+- **Interface Segregation:** `Tool` chỉ có `name`, `schema` và `run()`; agent không cần biết gì thêm.
+- **Dependency Inversion:** `AgentRunner` nhận `LLMProvider` và `ToolRegistry` qua constructor, không tự khởi tạo.
+
+**Guardrails của agent:** tool chỉ được đọc, không ghi hay chạy code; chỉ đọc file bên trong repo đang quét; secret được che trước khi gửi cho LLM; tối đa 8 bước và có ngân sách token cho mỗi finding.
+
+## Luồng xử lý
+
+Mỗi finding được điều tra riêng trong một vòng lặp ReAct: LLM suy luận, gọi tool để lấy thêm bằng chứng, lặp lại đến khi đủ bằng chứng hoặc chạm giới hạn 8 bước.
+
+```mermaid
+flowchart TB
+    cli["Chạy verifix scan"] --> scan["Semgrep, chain lọc"]
+    scan --> next["Lấy finding kế tiếp"]
+    next -- "hết finding" --> out["Báo cáo, eval"]
+    subgraph loop["Agent loop cho một finding (tối đa 8 bước)"]
+        llm["LLM suy luận"] --> decide{"Đủ bằng chứng?"}
+        decide -- "chưa" --> tool["Gọi tool (chỉ đọc)"]
+        tool --> observe["Nạp kết quả tool"]
+        observe --> llm
+        decide -- "đủ, hoặc hết 8 bước" --> verdict["Ghi Verdict"]
+    end
+    next --> llm
+    verdict -- "finding tiếp theo" --> next
+```
+
+1. Người dùng chạy `verifix scan <repo>`.
+2. Semgrep quét repo; `SemgrepAdapter` đổi kết quả thành danh sách `Finding`; chain lọc bỏ trùng, bỏ file test và che secret.
+3. Với mỗi finding, `AgentRunner` gửi cho LLM: mô tả finding, đoạn code quanh dòng bị báo, checklist A05 và danh sách tool.
+4. LLM chọn một trong hai: gọi tool (ví dụ `find_callers` để xem input đến từ đâu, có được validate không), hoặc trả về kết luận.
+5. Kết quả tool được nạp lại vào ngữ cảnh và vòng lặp tiếp tục.
+6. Khi đủ bằng chứng, agent trả về `Verdict`: `true_positive` hoặc `false_positive`, độ tin cậy, dòng code làm bằng chứng và cách sửa. Hết 8 bước mà chưa kết luận thì ghi `uncertain` để người xem lại.
+7. Hết finding, `ReportBuilder` xuất báo cáo JSON và Markdown; `run_eval.py` so kết quả với nhãn để tính precision và recall.
+
+## Đánh giá (eval)
+
+Agent được chấm bằng bộ 20–30 finding A05 trên OWASP Juice Shop, mỗi finding có đáp án do mình tự gán sau khi đọc code.
+
+**Cách làm:**
+
+1. Chạy Semgrep với bộ rule `p/owasp-top-ten` trên source của Juice Shop.
+2. Với mỗi finding A05, đọc code và gán nhãn `true_positive` hoặc `false_positive`, ghi lý do ngắn vào `eval/labels/juice_shop.json`.
+3. `run_eval.py` chạy agent trên từng finding rồi so với nhãn.
+4. So sánh hai cấu hình: Semgrep thuần (coi mọi finding là lỗi thật) và Semgrep kết hợp agent.
+
+| Chỉ số | Ý nghĩa |
+| --- | --- |
+| Precision | Trong số finding agent giữ lại là lỗi thật, bao nhiêu % đúng là lỗi thật |
+| Recall | Trong số lỗi thật, agent giữ lại được bao nhiêu % (không loại nhầm) |
+| F1 | Trung bình điều hòa của precision và recall |
+| Tỉ lệ báo sai loại được | Số false positive agent loại đúng chia cho tổng false positive |
+| Chi phí và thời gian | Số token, số bước và giây trung bình cho mỗi finding |
+
+**Mục tiêu:** precision cao hơn Semgrep thuần trong khi recall không giảm quá 10%. Bảng kết quả cuối cùng đưa vào README.
+
+Test đơn vị không gọi LLM thật: dùng `FakeLLMProvider` trả về câu trả lời cố định để test agent loop, tool và chain lọc.
+
+## Rủi ro và cách xử lý
+
+Rủi ro lớn nhất là agent kết luận sai một cách tự tin; mọi biện pháp dưới đây nhằm buộc agent đưa bằng chứng kiểm tra được.
+
+| Rủi ro | Hậu quả | Cách xử lý |
+| --- | --- | --- |
+| LLM kết luận sai hoặc bịa bằng chứng | Loại nhầm lỗi thật, báo cáo không đáng tin | Bắt trích số dòng code thật; code kiểm tra lại các dòng đó có tồn tại không; độ tin cậy thấp thì ghi `uncertain` |
+| Agent loại nhầm lỗi thật (giảm recall) | Bỏ sót lỗ hổng, nguy hiểm hơn báo sai | Theo dõi recall riêng trong eval; khi không chắc thì giữ finding lại thay vì loại |
+| Nhãn eval do chính mình gán, có thể thiên lệch | Con số eval đẹp nhưng không thật | Ghi lý do cho từng nhãn; đối chiếu với các lỗi đã biết của Juice Shop; gán nhãn trước khi chạy agent |
+| Code bị quét chứa prompt injection (ví dụ comment ra lệnh cho agent) | Agent bị dắt tới kết luận sai | Đặt code trong khối dữ liệu rõ ràng của prompt, dặn model coi đó là dữ liệu; tool chỉ đọc, không chạy code |
+| Lộ secret khi gửi code cho LLM | Rò rỉ khóa, mật khẩu | Chain lọc che secret trước khi gửi; chỉ quét repo của mình hoặc repo mẫu |
+| Chi phí API vượt dự kiến | Tốn tiền, không chạy hết eval | Ngân sách token cho mỗi finding; cache kết quả; dùng Ollama khi phát triển |
+| Không kịp 2 tuần | Thiếu eval hoặc demo | Giữ MVP ở A05 và CLI; A01, PR comment là mục mở rộng |
+
+## Kế hoạch 2 tuần và hướng mở rộng
+
+Dự án chạy trong 2 cuối tuần: cuối tuần đầu học nền tảng và có agent chạy được, cuối tuần sau đo kết quả, hoàn thiện và demo.
+
+**Cuối tuần 1 (19–20/12): nền tảng và agent đầu tiên**
+
+- [ ] Đọc OWASP Top 10:2025, nắm kỹ A05 và đọc qua A01
+- [ ] Chạy Juice Shop bằng Docker, thử 2–3 thử thách và đọc code chỗ lỗi
+- [ ] Chạy Semgrep trên Juice Shop, gán nhãn khoảng 10 finding đầu tiên
+- [ ] Viết script tool calling với tool `read_file`
+- [ ] Viết agent loop tối thiểu, trả về `Verdict` theo schema Pydantic
+- [ ] Dựng repo với `ruff`, `pytest`, interface `FindingSource` và `LLMProvider`
+- [ ] Ghi `NEXT.md`
+
+**Cuối tuần 2 (26–27/12): eval, hoàn thiện, demo**
+
+- [ ] Thêm tool `search_code` và `find_callers`
+- [ ] Gán nhãn đủ 20–30 finding, chạy `run_eval.py`, ghi bảng kết quả
+- [ ] Refactor theo các pattern trong bảng thành phần, viết `design-patterns.md` và 2–3 ADR
+- [ ] CI chạy `ruff`, `mypy`, `pytest`
+- [ ] Viết README: bài toán, kiến trúc, cách chạy, kết quả eval
+- [ ] Quay video demo 3–5 phút
+
+**Hướng mở rộng sau MVP:**
+
+1. Agent A01 tự điều tra route thiếu kiểm tra quyền và lỗi IDOR.
+2. A03 quét dependency bằng OSV-Scanner, A10 tìm lỗi xử lý ngoại lệ và logic fail-open.
+3. Chạy tự động khi có pull request, comment kết quả và upload SARIF lên GitHub Security.
+4. Multi-agent gồm orchestrator, agent chuyên trách từng hạng mục và reviewer agent.
+5. FastAPI, Redis queue, PostgreSQL, Langfuse để trace và dashboard.
