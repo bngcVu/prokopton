@@ -1,6 +1,5 @@
 # Verifix - mô tả bài toán, cấu trúc và luồng
 
-Cập nhật: 20/12/2026
 
 ## Mô tả bài toán
 
