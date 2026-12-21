@@ -1,6 +1,6 @@
-# Ghi chú để gán nhãn: 25 finding injection trên Juice Shop
+# Ghi chú để gán nhãn: 29 finding injection trên Juice Shop
 
-Source: juice-shop commit `2ce4a9b3f`. Số `#` là index trong `eval/data/semgrep_juice_shop.json`, khớp với `juice_shop.json`.
+Source: juice-shop commit `2ce4a9b3f`. Số `#` là trường `index` trong `juice_shop.json`; file quét tương ứng ghi ở trường `scan`.
 Tài liệu chỉ ghi dữ kiện, không kết luận lỗi thật hay báo nhầm. Dòng Semgrep báo được đánh dấu `>`;
 đoạn code lấy thêm 15 dòng mỗi phía. Số dòng `server.ts` là chỗ gắn route.
 
@@ -99,7 +99,7 @@ Tài liệu chỉ ghi dữ kiện, không kết luận lỗi thật hay báo nh�
 
 ## #40 · nosql_injection · routes/address.ts:18
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 18.
+Rule `node_nosqli_injection`, Semgrep báo dòng 18. Nguồn: `eval/data/semgrep_juice_shop.json`, index 40.
 
 `routes/address.ts` dòng 3-33
 
@@ -150,7 +150,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 18.
 
 ## #41 · nosql_injection · routes/basket.ts:19
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 19.
+Rule `node_nosqli_injection`, Semgrep báo dòng 19. Nguồn: `eval/data/semgrep_juice_shop.json`, index 41.
 
 `routes/basket.ts` dòng 4-34
 
@@ -201,7 +201,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 19.
 
 ## #42 · nosql_injection · routes/basketItems.ts:68
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 68.
+Rule `node_nosqli_injection`, Semgrep báo dòng 68. Nguồn: `eval/data/semgrep_juice_shop.json`, index 42.
 
 `routes/basketItems.ts` dòng 53-83
 
@@ -252,7 +252,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 68.
 
 ## #48 · nosql_injection · routes/captcha.ts:37
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 37.
+Rule `node_nosqli_injection`, Semgrep báo dòng 37. Nguồn: `eval/data/semgrep_juice_shop.json`, index 48.
 
 `routes/captcha.ts` dòng 22-46
 
@@ -297,7 +297,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 37.
 
 ## #50 · nosql_injection · routes/dataErasure.ts:34
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 34-39.
+Rule `node_nosqli_injection`, Semgrep báo dòng 34-39. Nguồn: `eval/data/semgrep_juice_shop.json`, index 50.
 
 `routes/dataErasure.ts` dòng 19-54
 
@@ -355,7 +355,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 34-39.
 
 ## #51 · nosql_injection · routes/delivery.ts:34
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 34.
+Rule `node_nosqli_injection`, Semgrep báo dòng 34. Nguồn: `eval/data/semgrep_juice_shop.json`, index 51.
 
 `routes/delivery.ts` dòng 19-48
 
@@ -405,7 +405,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 34.
 
 ## #52 · nosql_injection · routes/deluxe.ts:19
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 19.
+Rule `node_nosqli_injection`, Semgrep báo dòng 19. Nguồn: `eval/data/semgrep_juice_shop.json`, index 52.
 
 `routes/deluxe.ts` dòng 4-34
 
@@ -455,7 +455,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 19.
 
 ## #53 · nosql_injection · routes/deluxe.ts:25
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 25.
+Rule `node_nosqli_injection`, Semgrep báo dòng 25. Nguồn: `eval/data/semgrep_juice_shop.json`, index 53.
 
 `routes/deluxe.ts` dòng 10-40
 
@@ -506,7 +506,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 25.
 
 ## #54 · nosql_injection · routes/deluxe.ts:35
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 35.
+Rule `node_nosqli_injection`, Semgrep báo dòng 35. Nguồn: `eval/data/semgrep_juice_shop.json`, index 54.
 
 `routes/deluxe.ts` dòng 20-50
 
@@ -557,7 +557,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 35.
 
 ## #57 · nosql_injection · routes/likeProductReviews.ts:25
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 25.
+Rule `node_nosqli_injection`, Semgrep báo dòng 25. Nguồn: `eval/data/semgrep_juice_shop.json`, index 57.
 
 `routes/likeProductReviews.ts` dòng 10-40
 
@@ -608,7 +608,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 25.
 
 ## #58 · nosql_injection · routes/likeProductReviews.ts:43
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 43.
+Rule `node_nosqli_injection`, Semgrep báo dòng 43. Nguồn: `eval/data/semgrep_juice_shop.json`, index 58.
 
 `routes/likeProductReviews.ts` dòng 28-58
 
@@ -659,7 +659,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 43.
 
 ## #60 · sql_injection · routes/login.ts:34
 
-Rule `express-sequelize-injection`, Semgrep báo dòng 34.
+Rule `express-sequelize-injection`, Semgrep báo dòng 34. Nguồn: `eval/data/semgrep_juice_shop.json`, index 60.
 
 `routes/login.ts` dòng 19-49
 
@@ -712,7 +712,7 @@ Rule `express-sequelize-injection`, Semgrep báo dòng 34.
 
 ## #61 · nosql_injection · routes/order.ts:35
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 35.
+Rule `node_nosqli_injection`, Semgrep báo dòng 35. Nguồn: `eval/data/semgrep_juice_shop.json`, index 61.
 
 `routes/order.ts` dòng 20-50
 
@@ -763,7 +763,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 35.
 
 ## #62 · nosql_injection · routes/order.ts:125
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 125.
+Rule `node_nosqli_injection`, Semgrep báo dòng 125. Nguồn: `eval/data/semgrep_juice_shop.json`, index 62.
 
 `routes/order.ts` dòng 110-140
 
@@ -813,7 +813,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 125.
 
 ## #63 · nosql_injection · routes/order.ts:148
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 148.
+Rule `node_nosqli_injection`, Semgrep báo dòng 148. Nguồn: `eval/data/semgrep_juice_shop.json`, index 63.
 
 `routes/order.ts` dòng 133-163
 
@@ -863,7 +863,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 148.
 
 ## #64 · nosql_injection · routes/passkey.ts:140
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 140.
+Rule `node_nosqli_injection`, Semgrep báo dòng 140. Nguồn: `eval/data/semgrep_juice_shop.json`, index 64.
 
 `routes/passkey.ts` dòng 125-155
 
@@ -915,7 +915,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 140.
 
 ## #65 · nosql_injection · routes/passkey.ts:190
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 190.
+Rule `node_nosqli_injection`, Semgrep báo dòng 190. Nguồn: `eval/data/semgrep_juice_shop.json`, index 65.
 
 `routes/passkey.ts` dòng 175-205
 
@@ -966,7 +966,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 190.
 
 ## #66 · nosql_injection · routes/payment.ts:41
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 41.
+Rule `node_nosqli_injection`, Semgrep báo dòng 41. Nguồn: `eval/data/semgrep_juice_shop.json`, index 66.
 
 `routes/payment.ts` dòng 26-56
 
@@ -1017,7 +1017,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 41.
 
 ## #69 · sql_injection · routes/search.ts:23
 
-Rule `express-sequelize-injection`, Semgrep báo dòng 23.
+Rule `express-sequelize-injection`, Semgrep báo dòng 23. Nguồn: `eval/data/semgrep_juice_shop.json`, index 69.
 
 `routes/search.ts` dòng 8-38
 
@@ -1069,7 +1069,7 @@ Rule `express-sequelize-injection`, Semgrep báo dòng 23.
 
 ## #70 · nosql_injection · routes/showProductReviews.ts:31
 
-Rule `node_nosqli_js_injection`, Semgrep báo dòng 31-48.
+Rule `node_nosqli_js_injection`, Semgrep báo dòng 31-48. Nguồn: `eval/data/semgrep_juice_shop.json`, index 70.
 
 `routes/showProductReviews.ts` dòng 16-50
 
@@ -1125,7 +1125,7 @@ Rule `node_nosqli_js_injection`, Semgrep báo dòng 31-48.
 
 ## #71 · nosql_injection · routes/trackOrder.ts:15
 
-Rule `node_nosqli_js_injection`, Semgrep báo dòng 15-27.
+Rule `node_nosqli_js_injection`, Semgrep báo dòng 15-27. Nguồn: `eval/data/semgrep_juice_shop.json`, index 71.
 
 `routes/trackOrder.ts` dòng 1-29
 
@@ -1175,7 +1175,7 @@ Rule `node_nosqli_js_injection`, Semgrep báo dòng 15-27.
 
 ## #72 · xss · routes/userProfile.ts:34
 
-Rule `express_xss`, Semgrep báo dòng 34-104.
+Rule `express_xss`, Semgrep báo dòng 34-104. Nguồn: `eval/data/semgrep_juice_shop.json`, index 72.
 
 `routes/userProfile.ts` dòng 19-106
 
@@ -1286,7 +1286,7 @@ Rule `express_xss`, Semgrep báo dòng 34-104.
 
 ## #73 · code_injection · routes/userProfile.ts:65
 
-Rule `code-string-concat`, Semgrep báo dòng 65.
+Rule `code-string-concat`, Semgrep báo dòng 65. Nguồn: `eval/data/semgrep_juice_shop.json`, index 73.
 
 `routes/userProfile.ts` dòng 50-80
 
@@ -1339,7 +1339,7 @@ Rule `code-string-concat`, Semgrep báo dòng 65.
 
 ## #75 · nosql_injection · routes/wallet.ts:12
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 12.
+Rule `node_nosqli_injection`, Semgrep báo dòng 12. Nguồn: `eval/data/semgrep_juice_shop.json`, index 75.
 
 `routes/wallet.ts` dòng 1-27
 
@@ -1385,7 +1385,7 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 12.
 
 ## #76 · nosql_injection · routes/wallet.ts:24
 
-Rule `node_nosqli_injection`, Semgrep báo dòng 24.
+Rule `node_nosqli_injection`, Semgrep báo dòng 24. Nguồn: `eval/data/semgrep_juice_shop.json`, index 76.
 
 `routes/wallet.ts` dòng 9-36
 
@@ -1430,3 +1430,207 @@ Rule `node_nosqli_injection`, Semgrep báo dòng 24.
 
 - Chỉ kiểm tra `cardId` truthy (dòng 24). Không kiểm tra kiểu.
 - Giá trị được đưa vào object `where` của Sequelize (SQLite).
+
+## #30 · xss · frontend/src/app/navbar/navbar.component.html:17
+
+Rule `unquoted-attribute-var`, Semgrep báo dòng 17. Nguồn: `eval/data/semgrep_juice_shop_extra.json`, index 30.
+
+`frontend/src/app/navbar/navbar.component.html` dòng 2-32
+
+```ts
+    2   ~ Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+    3   ~ SPDX-License-Identifier: MIT
+    4 -->
+    5
+    6 <mat-toolbar color="primary" class="mat-elevation-z6 navbar-toolbar">
+    7
+    8   <mat-toolbar-row class="navbar-row">
+    9
+   10     <button (click)="onToggleSidenav()" mat-icon-button class="nav-square-button" aria-label="Open Sidenav"
+   11       matTooltip="{{ 'SIDENAV_HINT' | translate }}" matTooltipPosition="below">
+   12       <mat-icon>menu</mat-icon>
+   13     </button>
+   14
+   15     <button mat-button routerLink="/search" class="buttons nav-home-button" aria-label="Back to homepage">
+   16       <div id="homeButton">
+>  17         <img [src]="logoSrc" class="logo" alt={{applicationName}}>
+   18         <span class="hide-lt-sm app-name"> {{applicationName}} </span>
+   19       </div>
+   20     </button>
+   21
+   22     <div class="search-area">
+   23       <div id="product-search-fixture"></div>
+   24       <app-mat-search-bar #searchControl id="searchQuery" (onEnter)="search(searchControl.value)"
+   25       aria-label="Click to search"></app-mat-search-bar>
+   26     </div>
+   27
+   28     <div class="navbar-actions">
+   29       <button [matMenuTriggerFor]="userMenu" mat-button class="buttons hide-lt-md nav-button nav-account-button"
+   30         aria-label="Show/hide account menu" id="navbarAccount">
+   31         <mat-icon>
+   32           account_circle
+```
+
+**Nguồn dữ liệu**
+
+- `applicationName`: mặc định `'OWASP Juice Shop'`, bị ghi đè bằng `config.application.name` lấy từ API cấu hình (navbar.component.ts:131-137).
+- Giá trị đến từ file cấu hình của server.
+
+**Kiểm tra / làm sạch**
+
+- Component không kiểm tra hay làm sạch giá trị.
+- Template Angular: `alt={{...}}` là property binding, Angular đặt giá trị vào thuộc tính của DOM, không ghép chuỗi HTML.
+- Semgrep báo vì thuộc tính không có dấu nháy.
+
+## #33 · xss · frontend/src/app/purchase-basket/purchase-basket.component.html:16
+
+Rule `unquoted-attribute-var`, Semgrep báo dòng 16. Nguồn: `eval/data/semgrep_juice_shop_extra.json`, index 33.
+
+`frontend/src/app/purchase-basket/purchase-basket.component.html` dòng 1-31
+
+```ts
+    1 <!--
+    2   ~ Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+    3   ~ SPDX-License-Identifier: MIT
+    4 -->
+    5
+    6
+    7 <h1>
+    8   {{"TITLE_BASKET" | translate}}
+    9   <small>{{userEmail}}</small>
+   10 </h1>
+   11 <mat-table [dataSource]="dataSource">
+   12   <ng-container matColumnDef="image">
+   13     <mat-header-cell *matHeaderCellDef class="header-hidden"></mat-header-cell>
+   14     <mat-cell *matCellDef="let element" class="content-align">
+   15       <app-product-image [alternateImages]="element.alternateImages">
+>  16         <img [src]="'assets/public/images/products/'+element.image" alt={{element.name}}
+   17           class="img-responsive img-thumbnail">
+   18       </app-product-image>
+   19       </mat-cell>
+   20       <mat-footer-cell *matFooterCellDef class="content-align"></mat-footer-cell>
+   21     </ng-container>
+   22
+   23     <ng-container matColumnDef="product">
+   24       <mat-header-cell *matHeaderCellDef class="header-hidden"></mat-header-cell>
+   25       <mat-cell *matCellDef="let element" class="cell-initial-font"> {{element.name}}</mat-cell>
+   26       <mat-footer-cell *matFooterCellDef></mat-footer-cell>
+   27     </ng-container>
+   28
+   29     <ng-container matColumnDef="quantity">
+   30       <mat-header-cell *matHeaderCellDef class="header-hidden"></mat-header-cell>
+   31       <mat-cell *matCellDef="let element" class="content-align">
+```
+
+**Nguồn dữ liệu**
+
+- `element.name`: tên sản phẩm trong giỏ, lấy từ `basket.Products` hoặc API sản phẩm (purchase-basket.component.ts:89, 123).
+- Sản phẩm tạo được qua `POST /api/Products` (cần đăng nhập, server.ts:399); route `PUT /api/Products/:id` không có `isAuthorized` (server.ts:400).
+
+**Kiểm tra / làm sạch**
+
+- Model Product: `name` không có setter làm sạch; chỉ `description` có (models/product.ts:50-60).
+- Template Angular: `alt={{...}}` là property binding, Angular đặt giá trị vào thuộc tính của DOM, không ghép chuỗi HTML.
+- Semgrep báo vì thuộc tính không có dấu nháy.
+
+## #78 · xss · routes/videoHandler.ts:71
+
+Rule `unknown-value-with-script-tag`, Semgrep báo dòng 71. Nguồn: `eval/data/semgrep_juice_shop_extra.json`, index 78.
+
+`routes/videoHandler.ts` dòng 56-86
+
+```ts
+   56
+   57       challengeUtils.solveIf(challenges.videoXssChallenge, () => { return subs.includes('</script><script>alert(`xss`)</script>') })
+   58
+   59       const themeKey = config.get<string>('application.theme') as keyof typeof themes
+   60       const theme = themes[themeKey] || themes['bluegrey-lightgreen']
+   61       template = template.replace(/_title_/g, entities.encode(config.get<string>('application.name')))
+   62       template = template.replace(/_favicon_/g, favicon())
+   63       template = template.replace(/_bgColor_/g, theme.bgColor)
+   64       template = template.replace(/_textColor_/g, theme.textColor)
+   65       template = template.replace(/_navColor_/g, theme.navColor)
+   66       template = template.replace(/_primLight_/g, theme.primLight)
+   67       template = template.replace(/_primDark_/g, theme.primDark)
+   68       const pug = (await import('pug')).default
+   69       const fn = pug.compile(template)
+   70       let compiledTemplate = fn()
+>  71       compiledTemplate = compiledTemplate.replace('<script id="subtitle"></script>', '<script id="subtitle" type="text/vtt" data-label="English" data-lang="en">' + subs + '</script>')
+   72       res.send(compiledTemplate)
+   73     })
+   74   }
+   75   function favicon () {
+   76     return utils.extractFilename(config.get('application.favicon'))
+   77   }
+   78 }
+   79
+   80 function getSubsFromFile () {
+   81   const subtitles = config.get<string>('application.promotion.subtitles') ?? 'owasp_promo.vtt'
+   82   const data = fs.readFileSync('frontend/dist/frontend/assets/public/videos/' + subtitles, 'utf8')
+   83   return data.toString()
+   84 }
+   85
+   86 function videoPath () {
+```
+
+**Nguồn dữ liệu**
+
+- Route: `GET /promotion` (server.ts:700).
+- `subs`: nội dung file phụ đề đọc từ đĩa (`getSubsFromFile`, dòng 80-83).
+- Tên file lấy từ cấu hình `application.promotion.subtitles`, mặc định `owasp_promo.vtt`.
+
+**Kiểm tra / làm sạch**
+
+- Route không gắn `isAuthorized` hay `appendUserId`.
+- `subs` được nối thẳng vào giữa thẻ `<script type="text/vtt">`, không escape hay làm sạch (dòng 71).
+- Handler không lấy dữ liệu nào từ request.
+
+## #93 · xss · views/dataErasureForm.hbs:38
+
+Rule `unquoted-attribute-var`, Semgrep báo dòng 38. Nguồn: `eval/data/semgrep_juice_shop_extra.json`, index 93.
+
+`views/dataErasureForm.hbs` dòng 23-52
+
+```ts
+   23       <img src="./assets/public/images/{{_logo_}}" alt="" style="max-height: 50px; width: auto;">
+   24       <span>{{_title_}}</span>
+   25     </a>
+   26     <div class="max"></div>
+   27   </nav>
+   28 </header>
+   29 <div class="main-content">
+   30     <div class="formBlock">
+   31         <h4>Data Erasure Request (Art. 17 GDPR)</h4>
+   32         <p>We take data security, customer privacy, and legal compliance very serious. In accordance with GDPR we allow
+   33             you to request complete erasure of your account and any associated data.</p>
+   34         <h5>Request Data Erasure</h5>
+   35         <form action="/dataerasure" method="POST">
+   36             <div class="form-field">
+   37                 <label for="email">Confirm Email Address</label>
+>  38                 <input type="email" required placeholder={{userEmail}} name="email" id="email">
+   39             </div>
+   40             <div class="form-field">
+   41                 <label for="securityAnswer">Answer</label>
+   42                 <input type="text" required placeholder="{{securityQuestion}}" id="securityAnswer"
+   43                     name="securityAnswer">
+   44             </div>
+   45             <div class="deleteButton">
+   46             <button type="submit">
+   47                 <span class="cross">&times;</span>
+   48             Delete User Data</button>
+   49             </div>
+   50         </form>
+   51     </div>
+   52 </div>
+```
+
+**Nguồn dữ liệu**
+
+- Trang `GET /dataerasure` render `views/dataErasureForm.hbs` (view engine hbs).
+- `userEmail` = `loggedInUser.data.email` (routes/dataErasure.ts:31, 51); người dùng đặt khi đăng ký.
+
+**Kiểm tra / làm sạch**
+
+- Dòng 38: `placeholder={{userEmail}}` không có dấu nháy. `{{ }}` của Handlebars escape HTML; dấu cách không nằm trong các ký tự được escape.
+- Setter `email` của model User (models/user.ts:59-68): `sanitizeSecure` ([C3](#c3)), trừ khi challenge `persistedXssUserChallenge` đang bật.
+- `POST /api/Users` `trim()` email (server.ts:439-450).

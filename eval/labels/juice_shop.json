@@ -1,232 +1,297 @@
 {
   "repo": "juice-shop",
   "commit": "2ce4a9b3f",
-  "scan": "eval/data/semgrep_juice_shop.json",
+  "assumption": "Challenge bật (cấu hình mặc định khi chạy Juice Shop local). Nhãn xét theo đúng category mà rule báo.",
   "findings": [
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 40,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/address.ts",
       "line": 18,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "Sequelize/SQLite, không phải NoSQL; where-object được tham số hóa. req.params.id luôn là chuỗi (không mang object/toán tử được), UserId bị appendUserId gán đè từ token."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 41,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/basket.ts",
       "line": 19,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.params.id luôn là chuỗi, đưa vào where của Sequelize nên được tham số hóa; không có injection. (Thiếu kiểm tra quyền sở hữu basket là IDOR/A01, ngoài category này.)"
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 42,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/basketItems.ts",
       "line": 68,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.params.id luôn là chuỗi, truy vấn Sequelize tham số hóa; không thay đổi được cấu trúc truy vấn."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 48,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/captcha.ts",
       "line": 37,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "captchaId có thể là mảng/object từ JSON, nhưng Sequelize chỉ nhận toán tử dạng Symbol (không đến từ JSON); mảng chỉ thành IN (...) tham số hóa. Vẫn phải khớp req.body.captcha === answer nên không có injection."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 50,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/dataErasure.ts",
       "line": 34,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "email lấy từ phiên đăng nhập phía server (authenticatedUsers), là chuỗi; Sequelize tham số hóa giá trị trong where nên nội dung email không chèn được SQL/toán tử."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 51,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/delivery.ts",
       "line": 34,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.params.id luôn là chuỗi, truy vấn Sequelize tham số hóa; dữ liệu trả về là phương thức giao hàng công khai."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 52,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/deluxe.ts",
       "line": 19,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.body.UserId bị appendUserId gán đè bằng id lấy từ token (401 nếu token không hợp lệ), không do client kiểm soát; Sequelize tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 53,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/deluxe.ts",
       "line": 25,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "Giống #52: UserId do server gán từ token, không phải đầu vào client; truy vấn Sequelize tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 54,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/deluxe.ts",
       "line": 35,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "paymentId do client gửi, có thể là mảng/object, nhưng Sequelize không nhận toán tử dạng chuỗi từ JSON; mảng chỉ thành IN (...) và vẫn bị giới hạn bởi UserId lấy từ token."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 57,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/likeProductReviews.ts",
       "line": 25,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Sink là MarsDB (kiểu Mongo). id = req.body.id lấy thẳng từ JSON body (đã JSON.parse), không kiểm tra kiểu, nên gửi được object toán tử như {\"$ne\": null} làm selector _id -> operator injection, đổi review được chọn. Tác động thấp."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 58,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/likeProductReviews.ts",
       "line": 43,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Cùng biến id với #57, vẫn chưa kiểm tra kiểu; object toán tử MarsDB đi tiếp vào findOne/update ở đây. Kiểm tra ở dòng 25-33 không chặn được vì selector toán tử vẫn trả về một review."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 60,
       "check_id": "javascript.sequelize.security.audit.sequelize-injection-express.express-sequelize-injection",
       "category": "sql_injection",
       "path": "routes/login.ts",
       "line": 34,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "req.body.email ghép thẳng vào chuỗi SQL của sequelize.query, không escape/tham số hóa, route không cần đăng nhập. Email \"' OR 1=1--\" bỏ qua kiểm tra mật khẩu (loginAdminChallenge). password qua MD5 hex nên vô hại, nhưng email đủ để khai thác."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 61,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/order.ts",
       "line": 35,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.params.id luôn là chuỗi, truy vấn Sequelize tham số hóa. (Thiếu kiểm tra sở hữu basket là IDOR/A01, không phải injection.)"
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 62,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/order.ts",
       "line": 125,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "deliveryMethodId có thể là mảng/object từ JSON, nhưng Sequelize không nhận toán tử dạng chuỗi; mảng thành IN (...) tham số hóa và chỉ chọn một phương thức giao hàng có sẵn."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 63,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/order.ts",
       "line": 148,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.body.UserId bị appendUserId (mount trên /rest/basket) gán đè từ token; Sequelize tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 64,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/passkey.ts",
       "line": 140,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "credentialID lấy từ registrationInfo đã được @simplewebauthn/server xác minh (chuỗi base64url), không phải object thô từ client; Sequelize tham số hóa. Lỗi ghi đè credential (vuln-line 142) là lỗi logic, không phải injection."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 65,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/passkey.ts",
       "line": 190,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "Dòng 185 ép typeof assertion.id === 'string' (ngược lại 401) và authToken phải hợp lệ; chuỗi trong where Sequelize được tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 66,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/payment.ts",
       "line": 41,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "req.params.id luôn là chuỗi, UserId do appendUserId gán từ token; Sequelize tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 69,
       "check_id": "javascript.sequelize.security.audit.sequelize-injection-express.express-sequelize-injection",
       "category": "sql_injection",
       "path": "routes/search.ts",
       "line": 23,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "req.query.q ghép thẳng vào chuỗi SQL của sequelize.query, chỉ cắt 200 ký tự, không escape; không cần đăng nhập. Đủ chỗ cho payload UNION SELECT (unionSqlInjectionChallenge, dbSchemaChallenge)."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 70,
       "check_id": "ajinabraham.njsscan.database.nosql_injection.node_nosqli_js_injection",
       "category": "nosql_injection",
       "path": "routes/showProductReviews.ts",
       "line": 31,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Theo giả định challenge bật: req.params.id chỉ bị cắt 40 ký tự rồi cộng chuỗi vào $where (JS chạy trên MarsDB), ví dụ 'sleep(2000)'. Không cần đăng nhập. Nếu noSqlCommandChallenge tắt thì Number() làm sạch và dòng này an toàn."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 71,
       "check_id": "ajinabraham.njsscan.database.nosql_injection.node_nosqli_js_injection",
       "category": "nosql_injection",
       "path": "routes/trackOrder.ts",
       "line": 15,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Theo giả định challenge bật: id chỉ bị cắt 60 ký tự rồi ghép vào $where trong nháy đơn; payload \"' || true || '\" trả mọi đơn (noSqlOrdersChallenge). Không cần đăng nhập. Nếu reflectedXssChallenge tắt, regex xóa mọi ký tự ngoài [\\w-] nên an toàn."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 72,
       "check_id": "ajinabraham.njsscan.xss.xss_node.express_xss",
       "category": "xss",
       "path": "routes/userProfile.ts",
       "line": 34,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Theo giả định challenge bật: username (người dùng đặt, lưu DB) được thay thẳng vào mã nguồn template Pug (dòng 73) rồi res.send, bỏ qua escape #{}; sanitize ở setter không chặn cú pháp Pug. CSP ghép profileImage nên tiêm được 'unsafe-inline' (usernameXssChallenge). Nếu challenge tắt thì dùng #{username} có escape."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 73,
       "check_id": "javascript.lang.security.audit.code-string-concat.code-string-concat",
       "category": "code_injection",
       "path": "routes/userProfile.ts",
       "line": 65,
-      "label": "",
-      "reason": ""
+      "label": "true_positive",
+      "reason": "Theo giả định challenge bật: username dạng #{...} thì phần bên trong được eval() trên server, tức RCE/SSTI từ dữ liệu người dùng đặt qua POST /profile. sanitizeLegacy/sanitizeSecure chỉ xử lý HTML, không chặn JS."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 75,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/wallet.ts",
       "line": 12,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "Chỉ dùng req.body.UserId, do appendUserId gán đè từ token (401 nếu không hợp lệ); Sequelize tham số hóa."
     },
     {
+      "scan": "eval/data/semgrep_juice_shop.json",
       "index": 76,
       "check_id": "ajinabraham.njsscan.database.nosql_find_injection.node_nosqli_injection",
       "category": "nosql_injection",
       "path": "routes/wallet.ts",
       "line": 24,
-      "label": "",
-      "reason": ""
+      "label": "false_positive",
+      "reason": "paymentId có thể là mảng/object từ JSON nhưng Sequelize không nhận toán tử dạng chuỗi; mảng thành IN (...) và vẫn giới hạn bởi UserId lấy từ token, nên chỉ chọn được thẻ của chính mình."
+    },
+    {
+      "scan": "eval/data/semgrep_juice_shop_extra.json",
+      "index": 30,
+      "check_id": "generic.html-templates.security.unquoted-attribute-var.unquoted-attribute-var",
+      "category": "xss",
+      "path": "frontend/src/app/navbar/navbar.component.html",
+      "line": 17,
+      "label": "false_positive",
+      "reason": "Template Angular: alt={{applicationName}} là property binding, Angular gán giá trị vào thuộc tính DOM chứ không ghép chuỗi HTML, nên thiếu dấu nháy không phá được thuộc tính. Giá trị lấy từ cấu hình server, không phải đầu vào người dùng."
+    },
+    {
+      "scan": "eval/data/semgrep_juice_shop_extra.json",
+      "index": 33,
+      "check_id": "generic.html-templates.security.unquoted-attribute-var.unquoted-attribute-var",
+      "category": "xss",
+      "path": "frontend/src/app/purchase-basket/purchase-basket.component.html",
+      "line": 16,
+      "label": "false_positive",
+      "reason": "element.name có thể do người dùng sửa (PUT /api/Products/:id không có isAuthorized, name không được làm sạch), nhưng alt={{...}} là property binding của Angular: giá trị vào thuộc tính DOM dưới dạng text, không được parse thành HTML."
+    },
+    {
+      "scan": "eval/data/semgrep_juice_shop_extra.json",
+      "index": 78,
+      "check_id": "javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "category": "xss",
+      "path": "routes/videoHandler.ts",
+      "line": 71,
+      "label": "true_positive",
+      "reason": "subs (nội dung file phụ đề) được nối thẳng vào thẻ <script> không escape, nên chuỗi '</script><script>...' thoát khỏi thẻ. Dòng 57 kiểm tra đúng payload này (videoXssChallenge). Nguồn là file trên đĩa; người tấn công ghi đè được file qua lỗi ghi file tùy ý ở chức năng upload (cần xác nhận lại đường đi này)."
+    },
+    {
+      "scan": "eval/data/semgrep_juice_shop_extra.json",
+      "index": 93,
+      "check_id": "generic.html-templates.security.unquoted-attribute-var.unquoted-attribute-var",
+      "category": "xss",
+      "path": "views/dataErasureForm.hbs",
+      "line": 38,
+      "label": "false_positive",
+      "reason": "placeholder={{userEmail}} không có nháy, nhưng {{ }} của Handlebars escape cả < > \" ' ` và =. Email có dấu cách chỉ thêm được tên thuộc tính rỗng (ví dụ autofocus); 'onfocus=...' bị đổi thành 'onfocus&#x3D;...' nên không thành event handler. Không chèn được script."
     }
   ]
 }
