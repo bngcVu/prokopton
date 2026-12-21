@@ -3,7 +3,9 @@
 
 ## Mô tả bài toán
 
-Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ hổng theo OWASP Top 10:2025, loại bỏ báo sai và đề xuất cách sửa ngay trên pull request.
+Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ hổng theo OWASP Top 10:2025, loại bỏ báo sai và đề xuất cách sửa. Giai đoạn sau sẽ comment trực tiếp lên pull request.
+
+**Trạng thái:** đã chạy được `verifix verify` cho từng finding một. Chưa có: quét cả repo (`verifix scan`), file trace, tool `search_code` và `find_callers`, bộ eval. Xem [Cách chạy](#cách-chạy).
 
 *Phiên bản OWASP:* dự án dùng OWASP Top 10:2025, bản mới nhất của danh sách rủi ro ứng dụng web. Bản này được công bố tháng 11/2025 và hoàn thiện tháng 1/2026; năm 2026 không có bản web Top 10 mới.
 
@@ -33,7 +35,7 @@ Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ h
 
 - **Minh bạch:** mỗi bước suy luận và mỗi lần gọi tool đều được ghi lại, xem lại được.
 - **Đo được và tái lập được:** eval trên OWASP Juice Shop, ai cũng chạy lại được để kiểm chứng con số.
-- **Không khóa vào nhà cung cấp:** đổi giữa Claude, model khác hoặc model chạy local bằng Ollama qua cấu hình.
+- **Không khóa vào nhà cung cấp:** đổi model Claude và endpoint qua cấu hình; model chạy local bằng Ollama là hướng mở rộng, chưa làm.
 - **Hướng tới lỗi logic:** A01 Broken Access Control là chỗ công cụ dựa trên pattern yếu nhất, và là bước mở rộng sau MVP.
 
 ## Mục tiêu và phạm vi MVP
@@ -57,6 +59,56 @@ MVP trong 2 tuần tập trung vào A05 (Injection), chạy bằng CLI, có số
 3. Bộ eval khoảng 20–30 finding có đáp án, báo cáo precision/recall của 3 cấu hình: Semgrep thuần, LLM gọi một lần không có tool, và agent có tool.
 4. Code qua `ruff`, `mypy` và `pytest` trong CI.
 
+## Cách chạy
+
+Cần Python 3.10 trở lên và [uv](https://docs.astral.sh/uv/).
+
+```powershell
+uv sync
+```
+
+Tạo file `.env` ở thư mục gốc (git đã bỏ qua file này, **không commit key**). Chọn một trong hai cách.
+
+Dùng API của Anthropic:
+
+```text
+ANTHROPIC_API_KEY=<key>
+VERIFIX_MODEL=claude-sonnet-5-5
+```
+
+Dùng gói OpenCode Go (cấu hình đang dùng khi phát triển):
+
+```text
+ANTHROPIC_AUTH_TOKEN=<key OpenCode>
+ANTHROPIC_BASE_URL=https://opencode.ai/inference/go/anthropic
+ANTHROPIC_CUSTOM_HEADERS="x-opencode-session: verifix-local"
+VERIFIX_MODEL=claude-haiku-5-5
+```
+
+Chạy trên finding mẫu:
+
+```powershell
+uv run --env-file .env verifix verify tests/fixtures/sqli.json --repo tests/fixtures/sample_app
+uv run --env-file .env verifix verify tests/fixtures/validated.json --repo tests/fixtures/sample_app
+```
+
+Kết quả mong đợi lần lượt là `true_positive` và `false_positive`. Kết quả in ra màn hình và ghi vào `verifix-out/verdict.json`. Với finding khác, đưa vào output của `semgrep --json` và chọn bằng `--index`.
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `VERIFIX_MODEL` | `claude-opus-5-5` | Model dùng để điều tra |
+| `VERIFIX_MAX_STEPS` | 8 (tối đa 8) | Số lượt gọi model tối đa |
+| `VERIFIX_TOKEN_BUDGET` | 60000 | Ngân sách token mỗi finding |
+| `VERIFIX_MIN_CONFIDENCE` | 0.6 | Thấp hơn thì ghi `uncertain` |
+
+Kiểm tra code (không cần key):
+
+```powershell
+uv run ruff check .
+uv run mypy src
+uv run pytest
+```
+
 ## Kiến trúc tổng thể
 
 Hệ thống có ba tầng: lấy và lọc finding, agent điều tra, rồi xuất báo cáo và đo kết quả.
@@ -69,7 +121,7 @@ flowchart TB
     subgraph core["Agent core"]
         tools["ToolRegistry<br/>read_file, search_code, find_callers"]
         runner["AgentRunner<br/>Vòng lặp ReAct, tối đa 8 bước<br/>Trả về Verdict (Pydantic)"]
-        llm["LLMProvider<br/>Claude hoặc Ollama<br/>Decorator: cache, retry, đếm token"]
+        llm["LLMProvider<br/>Claude (Ollama: dự kiến)<br/>Decorator: cache, retry, đếm token"]
         trace["Trace<br/>Log từng bước ra JSON"]
         tools <--> runner
         runner <--> llm
@@ -151,7 +203,7 @@ Mỗi module gắn với một pattern giải quyết đúng một vấn đề c
 | --- | --- | --- | --- |
 | `sources/` | Đọc output của Semgrep, đổi về `Finding` | Adapter, Factory Method | Thêm CodeQL hay Bandit mà không sửa agent |
 | `preprocess/` | Bỏ trùng, bỏ file test, che secret | Chain of Responsibility | Thêm hoặc đổi thứ tự bước lọc mà không sửa bước khác |
-| `llm/` | Gọi LLM, trả về tool call hoặc câu trả lời | Strategy | Đổi Claude sang Ollama chỉ bằng config |
+| `llm/` | Gọi LLM, trả về tool call hoặc câu trả lời | Strategy | Thêm provider khác (ví dụ Ollama, dự kiến) mà không sửa agent |
 | `llm/decorators.py` | Cache, retry, đếm token và chi phí | Decorator | Thêm tính năng phụ mà không sửa provider |
 | `tools/` | Đọc file, tìm code, tìm nơi gọi hàm | Command, Registry | Mỗi tool là một đối tượng có schema, dễ thêm và dễ test |
 | `agent/runner.py` | Vòng lặp điều tra một finding | Template Method | Khung chung, mỗi hạng mục OWASP chỉ đổi prompt và tool |
@@ -239,7 +291,7 @@ Rủi ro lớn nhất là agent kết luận sai một cách tự tin; mọi bi�
 | Nhãn eval do chính mình gán, có thể thiên lệch | Con số eval đẹp nhưng không thật | Ghi lý do cho từng nhãn; đối chiếu với các lỗi đã biết của Juice Shop; gán nhãn trước khi chạy agent |
 | Code bị quét chứa prompt injection (ví dụ comment ra lệnh cho agent) | Agent bị dắt tới kết luận sai | Đặt code trong khối dữ liệu rõ ràng của prompt, dặn model coi đó là dữ liệu; tool chỉ đọc, không chạy code |
 | Lộ secret khi gửi code cho LLM | Rò rỉ khóa, mật khẩu | Chain lọc che secret trước khi gửi; chỉ quét repo của mình hoặc repo mẫu |
-| Chi phí API vượt dự kiến | Tốn tiền, không chạy hết eval | Ngân sách token cho mỗi finding; cache kết quả; dùng Ollama khi phát triển |
+| Chi phí API vượt dự kiến | Tốn tiền, không chạy hết eval | Ngân sách token cho mỗi finding; cache prompt; dùng Claude Haiku 5.5 khi phát triển |
 | Không kịp 2 tuần | Thiếu eval hoặc demo | Giữ MVP ở A05 và CLI; nếu trễ, cắt theo thứ tự: cấu hình D, rồi tool find\_callers; A01, PR comment là mục mở rộng |
 
 ## Kế hoạch 2 tuần và hướng mở rộng
