@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | path | str | nằm trong repo |
 | line | int | >= 1 |
-| content | str | khớp dòng thật (bỏ khoảng trắng đầu cuối, so sau khi che secret) |
+| content | str | khớp dòng thật (bỏ khoảng trắng đầu cuối và dấu `,` `;` cuối dòng, so sau khi che secret) |
 | role | str | vai trò trong lập luận |
 
 ## Verdict

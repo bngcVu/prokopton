@@ -7,14 +7,21 @@ from verifix.preprocess.mask_secrets import mask_secrets
 from verifix.tools.files import read_masked_lines
 
 
+def _normalize(line: str) -> str:
+    """Model hay chép thiếu dấu `,` hoặc `;` cuối dòng, nên không so phần đó."""
+    return line.strip().rstrip(",;").rstrip()
+
+
 def _matches(evidence: Evidence, repo: Path) -> bool:
     try:
         lines = read_masked_lines(repo, evidence.path)
     except (OSError, ValueError):
         return False
-    quoted = mask_secrets(evidence.content).strip()
+    quoted = _normalize(mask_secrets(evidence.content))
     return (
-        bool(quoted) and evidence.line <= len(lines) and lines[evidence.line - 1].strip() == quoted
+        bool(quoted)
+        and evidence.line <= len(lines)
+        and _normalize(lines[evidence.line - 1]) == quoted
     )
 
 

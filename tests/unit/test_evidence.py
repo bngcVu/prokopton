@@ -33,12 +33,22 @@ def test_masked_line_matches() -> None:
 
 
 @pytest.mark.parametrize(
+    "content",
+    [SQLI_LINE.removesuffix(";"), SQLI_LINE.removesuffix(";") + ",", SQLI_LINE + "  "],
+)
+def test_trailing_separator_is_ignored(content: str) -> None:
+    result = check_evidence(verdict(evidence=[{**GOOD, "content": content}]), SAMPLE_REPO)
+    assert result.verdict == "true_positive"
+
+
+@pytest.mark.parametrize(
     "bad",
     [
         {**GOOD, "line": 5},
         {**GOOD, "line": 999},
         {**GOOD, "content": "db.query(x)"},
         {**GOOD, "content": "  "},
+        {**GOOD, "content": ";"},
         {**GOOD, "path": "src/nope.ts"},
         {**GOOD, "path": "../sqli.json"},
     ],
