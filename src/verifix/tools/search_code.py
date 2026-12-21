@@ -30,7 +30,7 @@ def _files(repo: Path, glob: str | None) -> Iterator[str]:
     for directory, subdirs, names in os.walk(repo):  # không đi theo symlink tới thư mục
         subdirs[:] = sorted(name for name in subdirs if name not in _SKIP_DIRS)
         for name in sorted(names):
-            # .env thường chứa secret không đặt trong dấu nháy, regex che secret không nhận ra.
+            # .env là nơi để secret; regex che secret có thể sót nên không tìm trong đó.
             if name.startswith(".env"):
                 continue
             path = (Path(directory) / name).relative_to(repo).as_posix()
