@@ -7,6 +7,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from verifix.agent.runner import AgentRunner
+from verifix.agent.trace import new_trace, write_trace
 from verifix.config import load_config
 from verifix.llm.anthropic import AnthropicProvider
 from verifix.llm.base import LLMAuthError, LLMProvider
@@ -51,12 +52,16 @@ def main(argv: list[str] | None = None, llm: LLMProvider | None = None) -> int:
     try:
         provider = llm or AnthropicProvider(config.model)
         registry = ToolRegistry([ReadFileTool(args.repo)])
-        verdict = AgentRunner(provider, registry, args.repo, config).investigate(finding)
+        runner = AgentRunner(provider, registry, args.repo, config)
+        trace = new_trace(finding, config.model)
+        try:
+            verdict = runner.investigate(finding, trace)
+        finally:
+            write_trace(trace, args.out / "trace.json")
     except LLMAuthError as error:
         return _fail(3, f"không gọi được model (chạy `ant auth login`?): {error}")
 
     output = verdict.model_dump_json(indent=2)
-    args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "verdict.json").write_text(output + "\n", encoding="utf-8")
     print(output)
     return 0

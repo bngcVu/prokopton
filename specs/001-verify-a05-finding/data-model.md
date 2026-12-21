@@ -34,5 +34,8 @@ Hạ xuống `uncertain` khi: bằng chứng không khớp, confidence < 0.6, h�
 `stop_reason`. Mỗi step: `index`, `text`, `tool_name`, `tool_input`, `tool_output`, `is_error`,
 `input_tokens`, `output_tokens`, `duration_seconds`. Mọi nội dung đã che secret.
 
+Mỗi lời gọi tool là một step; `index` là số thứ tự lượt gọi model, nên một lượt gọi nhiều tool
+cho nhiều step cùng `index`, token chỉ ghi ở step đầu. `stop_reason` là trạng thái ở mục dưới.
+
 ## Trạng thái cuộc điều tra
 `running` → `concluded` | `step_limit` | `token_limit` | `error`

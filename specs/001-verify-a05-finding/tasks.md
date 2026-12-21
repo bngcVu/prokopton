@@ -58,9 +58,9 @@
 
 **Independent Test**: chạy một cuộc điều tra bằng `FakeLLMProvider` rồi đọc trace.
 
-- [ ] T025 [P] [US3] Viết test `tests/unit/test_trace.py` (đủ field theo data-model.md mục Trace; không có secret giả; lỗi giữa chừng vẫn ghi các bước và `stop_reason`; đọc ngoài repo bị từ chối có trong trace)
-- [ ] T026 [US3] Cài `src/verifix/agent/trace.py` ghi JSON
-- [ ] T027 [US3] Ghi từng bước vào trace trong `src/verifix/agent/runner.py` và xuất `trace.json` từ `src/verifix/cli.py`
+- [X] T025 [P] [US3] Viết test `tests/unit/test_trace.py` (đủ field theo data-model.md mục Trace; không có secret giả; lỗi giữa chừng vẫn ghi các bước và `stop_reason`; đọc ngoài repo bị từ chối có trong trace)
+- [X] T026 [US3] Cài `src/verifix/agent/trace.py` ghi JSON
+- [X] T027 [US3] Ghi từng bước vào trace trong `src/verifix/agent/runner.py` và xuất `trace.json` từ `src/verifix/cli.py`
 
 ## Phase 6: Tìm kiếm trong code (cuối tuần 2, hoàn tất FR-002)
 
