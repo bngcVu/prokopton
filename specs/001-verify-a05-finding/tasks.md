@@ -6,19 +6,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo `pyproject.toml` (Python >=3.10, pydantic v2, anthropic; dev: ruff, mypy strict, pytest; script `verifix = verifix.cli:main`), các package `src/verifix/{domain,sources,preprocess,llm,tools,agent}/__init__.py` và thư mục `tests/unit/`, `tests/fixtures/`
-- [ ] T002 [P] Tạo `.github/workflows/ci.yml` chạy `uv sync`, `ruff check .`, `mypy src`, `pytest`
-- [ ] T003 [P] Thêm `.venv/`, `__pycache__/`, `.env`, `verifix-out/` vào `.gitignore`
+- [X] T001 Tạo `pyproject.toml` (Python >=3.10, pydantic v2, anthropic; dev: ruff, mypy strict, pytest; script `verifix = verifix.cli:main`), các package `src/verifix/{domain,sources,preprocess,llm,tools,agent}/__init__.py` và thư mục `tests/unit/`, `tests/fixtures/`
+- [X] T002 [P] Tạo `.github/workflows/ci.yml` chạy `uv sync`, `ruff check .`, `mypy src`, `pytest`
+- [X] T003 [P] Thêm `.venv/`, `__pycache__/`, `.env`, `verifix-out/` vào `.gitignore`
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T004 Tạo models trong `src/verifix/domain/models.py`: `Finding` (data-model.md: Finding.rule_id, Finding.category, Finding.path, Finding.line), `Evidence` (Evidence.path, Evidence.line, Evidence.content, Evidence.role), `Verdict` (Verdict.verdict, Verdict.confidence, Verdict.evidence, Verdict.fix, Verdict.uncertain_reason), `Trace` và `TraceStep` (mục Trace)
-- [ ] T005 [P] Tạo `src/verifix/config.py` đọc các biến môi trường trong contracts/cli.md, mặc định model theo research.md
-- [ ] T006 [P] Viết test `tests/unit/test_paths.py` (chặn `..`, đường dẫn tuyệt đối, symlink ra ngoài repo) rồi `src/verifix/tools/paths.py` với `resolve_inside(repo, path)`
-- [ ] T007 [P] Viết test `tests/unit/test_mask_secrets.py` (private key, API key, token, mật khẩu bị che; số dòng không đổi) rồi `src/verifix/preprocess/mask_secrets.py`
-- [ ] T008 [P] Tạo interface `FindingSource` trong `src/verifix/sources/base.py`, `LLMProvider` và `LLMResponse` trong `src/verifix/llm/base.py`, `Tool` trong `src/verifix/tools/base.py` theo contracts/interfaces.md
-- [ ] T009 Tạo `FakeLLMProvider` (trả lần lượt các response định sẵn, ghi lại messages đã nhận) trong `tests/unit/fakes.py`
-- [ ] T010 [P] Tạo repo mẫu `tests/fixtures/sample_app/` (TS: một SQL injection thật; một trường hợp đã validate ở file khác; một comment chứa prompt injection; một secret giả) và Semgrep JSON `tests/fixtures/sqli.json`, `tests/fixtures/validated.json`
+- [X] T004 Tạo models trong `src/verifix/domain/models.py`: `Finding` (data-model.md: Finding.rule_id, Finding.category, Finding.path, Finding.line), `Evidence` (Evidence.path, Evidence.line, Evidence.content, Evidence.role), `Verdict` (Verdict.verdict, Verdict.confidence, Verdict.evidence, Verdict.fix, Verdict.uncertain_reason), `Trace` và `TraceStep` (mục Trace)
+- [X] T005 [P] Tạo `src/verifix/config.py` đọc các biến môi trường trong contracts/cli.md, mặc định model theo research.md
+- [X] T006 [P] Viết test `tests/unit/test_paths.py` (chặn `..`, đường dẫn tuyệt đối, symlink ra ngoài repo) rồi `src/verifix/tools/paths.py` với `resolve_inside(repo, path)`
+- [X] T007 [P] Viết test `tests/unit/test_mask_secrets.py` (private key, API key, token, mật khẩu bị che; số dòng không đổi) rồi `src/verifix/preprocess/mask_secrets.py`
+- [X] T008 [P] Tạo interface `FindingSource` trong `src/verifix/sources/base.py`, `LLMProvider` và `LLMResponse` trong `src/verifix/llm/base.py`, `Tool` trong `src/verifix/tools/base.py` theo contracts/interfaces.md
+- [X] T009 Tạo `FakeLLMProvider` (trả lần lượt các response định sẵn, ghi lại messages đã nhận) trong `tests/unit/fakes.py`
+- [X] T010 [P] Tạo repo mẫu `tests/fixtures/sample_app/` (TS: một SQL injection thật; một trường hợp đã validate ở file khác; một comment chứa prompt injection; một secret giả) và Semgrep JSON `tests/fixtures/sqli.json`, `tests/fixtures/validated.json`
 
 **Checkpoint**: nền tảng xong, `ruff`, `mypy`, `pytest` đạt.
 
