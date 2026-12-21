@@ -13,8 +13,10 @@ from verifix.llm.anthropic import AnthropicProvider
 from verifix.llm.base import LLMAuthError, LLMProvider
 from verifix.sources.base import InputError
 from verifix.sources.semgrep import SemgrepAdapter
+from verifix.tools.find_callers import FindCallersTool
 from verifix.tools.read_file import ReadFileTool
 from verifix.tools.registry import ToolRegistry
+from verifix.tools.search_code import SearchCodeTool
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -51,7 +53,9 @@ def main(argv: list[str] | None = None, llm: LLMProvider | None = None) -> int:
         return _fail(2, str(error))
     try:
         provider = llm or AnthropicProvider(config.model)
-        registry = ToolRegistry([ReadFileTool(args.repo)])
+        registry = ToolRegistry(
+            [ReadFileTool(args.repo), SearchCodeTool(args.repo), FindCallersTool(args.repo)]
+        )
         runner = AgentRunner(provider, registry, args.repo, config)
         trace = new_trace(finding, config.model)
         try:

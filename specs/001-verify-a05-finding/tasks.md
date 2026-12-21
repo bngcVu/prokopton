@@ -64,10 +64,10 @@
 
 ## Phase 6: Tìm kiếm trong code (cuối tuần 2, hoàn tất FR-002)
 
-- [ ] T028 [US1] Viết test `tests/unit/test_search_tools.py` (tối đa 50 kết quả, không ra ngoài repo, secret bị che, bỏ dòng định nghĩa)
-- [ ] T029 [P] [US1] Cài `src/verifix/tools/search_code.py` theo contracts/interfaces.md
-- [ ] T030 [P] [US1] Cài `src/verifix/tools/find_callers.py` theo contracts/interfaces.md
-- [ ] T031 [US1] Đăng ký hai tool trong `src/verifix/cli.py`; `src/verifix/agent/runner.py` không đổi
+- [X] T028 [US1] Viết test `tests/unit/test_search_tools.py` (tối đa 50 kết quả, không ra ngoài repo, secret bị che, bỏ dòng định nghĩa)
+- [X] T029 [P] [US1] Cài `src/verifix/tools/search_code.py` theo contracts/interfaces.md
+- [X] T030 [P] [US1] Cài `src/verifix/tools/find_callers.py` theo contracts/interfaces.md
+- [X] T031 [US1] Đăng ký hai tool trong `src/verifix/cli.py`; `src/verifix/agent/runner.py` không đổi
 
 ## Phase 7: Polish
 
