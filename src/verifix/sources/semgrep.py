@@ -63,3 +63,17 @@ class SemgrepAdapter:
             )
         except (OSError, ValueError) as error:
             raise InputError(str(error)) from error
+
+    def load_all(self, path: Path) -> list[Finding]:
+        """Mọi finding injection hợp lệ trong file; bỏ qua finding khác loại hoặc sai dữ liệu."""
+        try:
+            count = len(json.loads(path.read_text(encoding="utf-8-sig"))["results"])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise InputError(f"không đọc được {path}: {error!r}") from error
+        findings = []
+        for index in range(count):
+            try:
+                findings.append(self.load(path, index))
+            except InputError:
+                continue
+        return findings

@@ -5,7 +5,7 @@
 
 Dự án xây một AI agent tự điều tra mã nguồn để xác minh lỗ hổng theo OWASP Top 10:2025, loại bỏ báo sai và đề xuất cách sửa. Giai đoạn sau sẽ comment trực tiếp lên pull request.
 
-**Trạng thái:** đã chạy được `verifix verify` cho từng finding một. Chưa có: quét cả repo (`verifix scan`), file trace, tool `search_code` và `find_callers`, bộ eval. Xem [Cách chạy](#cách-chạy).
+**Trạng thái:** MVP A05 chạy được: `verifix verify` (một finding) và `verifix scan` (cả repo, ra `report.json` và `report.md`), có trace từng bước, ba tool `read_file`, `search_code`, `find_callers`, và bộ eval 29 finding trên Juice Shop. Chưa làm: bước tự kiểm tra (self-reflection), A01, chain lọc `preprocess/`, `storage/`. Kết quả eval và giới hạn ở mục [Kết quả eval](#kết-quả-eval).
 
 *Phiên bản OWASP:* dự án dùng OWASP Top 10:2025, bản mới nhất của danh sách rủi ro ứng dụng web. Bản này được công bố tháng 11/2025 và hoàn thiện tháng 1/2026; năm 2026 không có bản web Top 10 mới.
 
@@ -94,6 +94,15 @@ uv run --env-file .env verifix verify tests/fixtures/validated.json --repo tests
 
 Kết quả mong đợi lần lượt là `true_positive` và `false_positive`. Kết quả in ra màn hình và ghi vào `verifix-out/verdict.json`. Với finding khác, đưa vào output của `semgrep --json` và chọn bằng `--index`.
 
+Quét cả repo (cần cài `semgrep`, hoặc truyền output có sẵn bằng `--findings`):
+
+```powershell
+uv run --env-file .env verifix scan <repo> --out verifix-out
+uv run --env-file .env verifix scan <repo> --findings semgrep.json --out verifix-out
+```
+
+Kết quả: `report.json`, `report.md` và một file trace cho mỗi finding trong `verifix-out/traces/`. Semgrep bỏ qua thư mục tên `tests/` theo mặc định, nên đừng quét thử trên fixture trong `tests/`.
+
 | Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `VERIFIX_MODEL` | `claude-opus-5-5` | Model dùng để điều tra |
@@ -105,7 +114,7 @@ Kiểm tra code (không cần key):
 
 ```powershell
 uv run ruff check .
-uv run mypy src
+uv run mypy src eval
 uv run pytest
 ```
 
@@ -149,13 +158,14 @@ verifix-security-agent/
 │   ├── design-patterns.md    # vì sao dùng từng pattern
 │   └── adr/                  # Architecture Decision Records
 ├── src/verifix/
-│   ├── cli.py                # lệnh: verifix scan <repo>
+│   ├── cli.py                # lệnh: verifix verify, verifix scan
 │   ├── config.py             # đọc config, API key từ biến môi trường
 │   ├── domain/
 │   │   └── models.py         # Finding, Evidence, Verdict (Pydantic)
 │   ├── sources/              # lấy finding từ công cụ quét
 │   │   ├── base.py           # interface FindingSource
 │   │   ├── semgrep.py        # SemgrepAdapter
+│   │   ├── semgrep_runner.py # chạy semgrep CLI
 │   │   └── factory.py        # chọn source theo config
 │   ├── preprocess/           # lọc và làm sạch finding
 │   │   ├── chain.py          # Handler cơ sở
@@ -186,8 +196,11 @@ verifix-security-agent/
 │       └── repository.py     # FindingRepository (file JSON)
 ├── eval/
 │   ├── labels/juice_shop.json  # đáp án do mình gán
+│   ├── labels/verification.md  # kiểm chứng bằng cách khai thác thật trên Juice Shop
+│   ├── strip_repo.py         # tạo bản Juice Shop đã xóa comment gợi ý đáp án
 │   ├── run_eval.py
-│   └── metrics.py            # precision, recall, F1
+│   ├── metrics.py            # precision, recall, F1
+│   └── results/              # kết quả các lần chạy
 └── tests/
     ├── fixtures/             # output Semgrep mẫu, file code mẫu
     └── unit/
@@ -280,6 +293,33 @@ Agent được chấm bằng bộ 20–30 finding A05 trên OWASP Juice Shop, m�
 
 Test đơn vị không gọi LLM thật: dùng `FakeLLMProvider` trả về câu trả lời cố định để test agent loop, tool và chain lọc.
 
+## Kết quả eval
+
+Bộ nhãn gồm 29 finding injection trên OWASP Juice Shop (commit `2ce4a9b3f`): 9 lỗi thật, 20 báo sai. Nhãn do mình gán sau khi đọc code và được commit trước khi chạy agent (xem lịch sử git). Model: `claude-haiku-5-5`. Agent chạy trên bản đã xóa comment gợi ý đáp án bằng `eval/strip_repo.py`.
+
+| Cấu hình | Precision | Recall | F1 | Báo sai loại được | `uncertain` | Kết luận dứt khoát đúng | Token TB | Giây TB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A: Semgrep thuần | 31% | 100% | 47% | 0% | 0 | 9/29 | 0 | 0 |
+| B: LLM một lần, không tool | 100% | 100% | 100% | 100% | 2 | 27/29 | 3.8k | 8,5 |
+| C: agent có tool | 100% | 89% | 94% | 100% | 0 | 28/29 | 11,6k | 18,5 |
+
+`uncertain` được tính là giữ lại finding (đúng nguyên tắc "không chắc thì giữ"). Vì vậy B có thể được điểm cao khi `uncertain` của nó rơi đúng vào lỗi thật, nên cột "Kết luận dứt khoát đúng" (verdict khớp nhãn, không tính `uncertain`) phản ánh sát hơn. Kết quả đầy đủ ở `eval/results/claude-haiku-5-5-v2.json`.
+
+**Nhận xét trung thực:**
+
+- Cả B và C đều loại sạch 20 báo sai của Semgrep (precision từ 31% lên 100%). Phần lớn finding sai là Sequelize tham số hóa mà Semgrep nhầm là NoSQL; một lần đọc code quanh dòng đã đủ để model nhận ra.
+- Agent (C) **không vượt rõ rệt** LLM một lần (B) trên bộ này: C đúng dứt khoát 28/29 so với 27/29, nhưng tốn gấp 3 token và 2 lần thời gian, và recall thấp hơn (89%, bỏ sót #78). Mục tiêu "C hơn B" của README chưa được chứng minh bằng 29 mẫu.
+- Lần chạy đầu (`claude-haiku-5-5.json`) cho C precision 80%, F1 84% do lỗi trong code kiểm bằng chứng: model chép thiếu dấu `,` hoặc `;` cuối dòng nên bị hạ thành `uncertain` oan. Đã sửa (`agent/evidence.py`, có test) và chạy lại ra `claude-haiku-5-5-v2.json`; file cũ được giữ để đối chiếu.
+- **Finding #78 (XSS ở phụ đề video):** agent kết luận báo sai, nhưng nhãn là lỗi thật. Đã kiểm chứng bằng cách chạy Juice Shop trong Docker và khai thác: lỗi zip-slip ở `routes/fileUpload.ts` ghi đè file phụ đề, nội dung này được chèn không escape vào thẻ `<script>`. Agent chỉ đọc quanh dòng bị báo nên không thấy bước ghi đè. Chi tiết ở `eval/labels/verification.md`.
+
+**Giới hạn của bộ eval:**
+
+- 29 mẫu là nhỏ; lệch về một họ mẫu (khoảng 17 finding là route Sequelize tương tự nhau). Chênh lệch 1 finding giữa B và C nằm trong nhiễu.
+- Juice Shop nổi tiếng, model có thể đã biết các lỗi này. `strip_repo.py` chỉ giảm bớt (xóa comment `vuln-code-snippet`, file lời giải); tên biến như `challengeUtils.solveIf(challenges.xChallenge, ...)` vẫn lộ ý đồ. Số liệu có thể cao hơn thực tế trên code lạ.
+- Nhãn gán bằng đọc code. Chỉ 7/29 finding được kiểm chứng trực tiếp bằng khai thác thật (#51, #57, #58, #60, #69, #78, #93; #51 là đại diện cho nhóm route Sequelize, thử trên 1 route chứ không phải từng route); phần còn lại chỉ dựa trên đọc code, trong đó #70–#73 (phụ thuộc challenge) chưa thử cả hai nhánh bật/tắt.
+- Chỉ chạy một lần, một model, nên chưa đo được độ biến thiên giữa các lần chạy.
+- A01 chưa làm; bước tự kiểm tra và cấu hình D chưa làm.
+
 ## Rủi ro và cách xử lý
 
 Rủi ro lớn nhất là agent kết luận sai một cách tự tin; mọi biện pháp dưới đây nhằm buộc agent đưa bằng chứng kiểm tra được.
@@ -309,13 +349,13 @@ Dự án chạy trong 2 cuối tuần: cuối tuần đầu học nền tảng v
 
 **Cuối tuần 2 (26–27/12): eval, hoàn thiện, demo**
 
-- [ ] Thêm tool `search_code` và `find_callers`
-- [ ] Gán nhãn đủ 20–30 finding, chạy `run_eval.py`, so sánh 3 cấu hình A, B, C, ghi bảng kết quả
+- [x] Thêm tool `search_code` và `find_callers`
+- [x] Gán nhãn đủ 20–30 finding, chạy `run_eval.py`, so sánh 3 cấu hình A, B, C, ghi bảng kết quả
 - [ ] Refactor theo các pattern trong bảng thành phần, viết `design-patterns.md` và 2–3 ADR
-- [ ] CI chạy `ruff`, `mypy`, `pytest`
-- [ ] Viết README: bài toán, kiến trúc, cách chạy, kết quả eval
+- [x] CI chạy `ruff`, `mypy`, `pytest`
+- [x] Viết README: bài toán, kiến trúc, cách chạy, kết quả eval
 - [ ] Quay video demo 3–5 phút
-- [ ] Ghi trace từng bước ra file JSON
+- [x] Ghi trace từng bước ra file JSON
 - [ ] Nếu còn thời gian: bước tự kiểm tra và cấu hình D trong eval
 
 **Hướng mở rộng sau MVP:**

@@ -64,6 +64,18 @@ def test_rejects_bad_input(tmp_path: Path, path: str, line: int, cwe: str) -> No
         SemgrepAdapter(SAMPLE_REPO).load(write(tmp_path, path, line, cwe), 0)
 
 
+def test_load_all_skips_non_a05_and_bad_entries() -> None:
+    findings = SemgrepAdapter(SAMPLE_REPO).load_all(FIXTURES / "scan_two.json")
+    assert [f.path for f in findings] == ["src/routes/login.ts", "src/routes/product.ts"]
+
+
+def test_load_all_rejects_malformed_file(tmp_path: Path) -> None:
+    source = tmp_path / "f.json"
+    source.write_text("not json", encoding="utf-8")
+    with pytest.raises(InputError):
+        SemgrepAdapter(SAMPLE_REPO).load_all(source)
+
+
 @pytest.mark.parametrize("content", ["not json", "{}", '{"results": []}', '{"results": [1]}'])
 def test_rejects_malformed_file(tmp_path: Path, content: str) -> None:
     source = tmp_path / "f.json"
