@@ -28,7 +28,7 @@
 
 **Independent Test**: chạy trên `tests/fixtures/sqli.json` và `validated.json`, so với đáp án.
 
-- [X] T011 [P] [US1] Viết test `tests/unit/test_semgrep.py` (đọc đúng field; nhận CWE 77/78/79/89; từ chối loại khác, file hoặc dòng không tồn tại, đường dẫn ngoài repo; data-model.md: Finding.category, Finding.path, Finding.line)
+- [X] T011 [P] [US1] Viết test `tests/unit/test_semgrep.py` (đọc đúng field; nhận CWE 77/78/79/89/94/95/943; từ chối loại khác, file hoặc dòng không tồn tại, đường dẫn ngoài repo; data-model.md: Finding.category, Finding.path, Finding.line)
 - [X] T012 [P] [US1] Viết test `tests/unit/test_read_file.py` (có số dòng, tối đa 200 dòng, secret đã che, ngoài repo trả `is_error`)
 - [X] T013 [P] [US1] Viết test `tests/unit/test_runner.py` (đọc file rồi nộp verdict; 8 lượt không nộp thành `uncertain`; vượt ngân sách token; `refusal`, `max_tokens`, lỗi provider thành `uncertain`; input `submit_verdict` sai schema được cho sửa 1 lần, sai tiếp thành `uncertain`; đoạn code và kết quả tool nằm trong khối dữ liệu có đánh dấu, nội dung file không đóng được khối; confidence < 0.6 thành `uncertain`)
 - [X] T014 [P] [US1] Cài `SemgrepAdapter` trong `src/verifix/sources/semgrep.py`

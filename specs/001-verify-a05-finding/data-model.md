@@ -4,7 +4,7 @@
 | Field | Kiểu | Ràng buộc |
 | --- | --- | --- |
 | rule_id | str | bắt buộc |
-| category | `sql_injection` \| `xss` \| `command_injection` | suy từ CWE |
+| category | `sql_injection` \| `nosql_injection` \| `xss` \| `command_injection` \| `code_injection` | suy từ CWE |
 | message | str | |
 | path | str | tương đối, nằm trong repo, file tồn tại |
 | line | int | 1 <= line <= số dòng của file |

@@ -33,7 +33,17 @@ def test_loads_finding() -> None:
 
 @pytest.mark.parametrize(
     "cwe, category",
-    [("CWE-79: XSS", "xss"), ("CWE-78", "command_injection"), ("CWE-77", "command_injection")],
+    [
+        ("CWE-79: XSS", "xss"),
+        ("CWE-78", "command_injection"),
+        ("CWE-77", "command_injection"),
+        ("CWE-943", "nosql_injection"),
+        ("CWE-95: Eval Injection", "code_injection"),
+        ("CWE-94", "code_injection"),
+        # njsscan ghi mã CWE bằng chữ thường
+        ("cwe-943", "nosql_injection"),
+        ("cwe-79", "xss"),
+    ],
 )
 def test_maps_cwe(tmp_path: Path, cwe: str, category: str) -> None:
     source = write(tmp_path, "src/routes/login.ts", 6, cwe)

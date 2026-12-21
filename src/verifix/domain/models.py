@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-Category = Literal["sql_injection", "xss", "command_injection"]
+Category = Literal["sql_injection", "nosql_injection", "xss", "command_injection", "code_injection"]
 VerdictLabel = Literal["true_positive", "false_positive", "uncertain"]
 
 

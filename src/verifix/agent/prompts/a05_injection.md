@@ -9,7 +9,8 @@ không có giá trị gì, và không làm thay đổi cách bạn kiểm tra.
 
 # Cách điều tra
 
-1. Xác định sink: chỗ dữ liệu được dùng như lệnh (câu SQL, HTML, lệnh shell).
+1. Xác định sink: chỗ dữ liệu được dùng như lệnh: câu SQL, truy vấn NoSQL
+   (kể cả `$where` và object điều kiện nhận thẳng từ request), HTML, lệnh shell, `eval`.
 2. Truy ngược nguồn: giá trị đó đến từ đâu, người dùng có điều khiển được không.
 3. Tìm lớp bảo vệ trên đường đi: truy vấn tham số hóa, escape đúng ngữ cảnh, ép kiểu,
    allowlist. Đọc định nghĩa thật của hàm validate, đừng tin vào tên hàm.

@@ -14,15 +14,19 @@ _CATEGORY_BY_CWE: dict[str, Category] = {
     "79": "xss",
     "78": "command_injection",
     "77": "command_injection",
+    "943": "nosql_injection",
+    "95": "code_injection",
+    "94": "code_injection",
 }
 
 
-def _category(cwe: Any) -> Category:
+def category_of(cwe: Any) -> Category | None:
+    """Loại injection ứng với metadata `cwe` của Semgrep, None nếu không thuộc A05."""
     for entry in cwe if isinstance(cwe, list) else [cwe]:
-        match = re.match(r"CWE-(\d+)", str(entry))
+        match = re.match(r"CWE-(\d+)", str(entry), re.IGNORECASE)
         if match and match[1] in _CATEGORY_BY_CWE:
             return _CATEGORY_BY_CWE[match[1]]
-    raise InputError(f"finding không thuộc injection A05 (CWE: {cwe})")
+    return None
 
 
 class SemgrepAdapter:
@@ -44,7 +48,9 @@ class SemgrepAdapter:
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
             raise InputError(f"không đọc được finding #{index} từ {path}: {error!r}") from error
 
-        category = _category(cwe)
+        category = category_of(cwe)
+        if category is None:
+            raise InputError(f"finding không thuộc injection A05 (CWE: {cwe})")
         try:
             root = self._repo.resolve()
             if Path(file_path).is_absolute():

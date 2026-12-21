@@ -27,7 +27,7 @@
 - Retry dùng `max_retries` của SDK, không tự viết.
 
 ## Nhận diện finding A05
-- **Decision**: chấp nhận theo CWE 77, 78, 79, 89 trong metadata.
+- **Decision**: chấp nhận theo CWE 77, 78, 79, 89, 94, 95, 943 trong metadata (không phân biệt hoa thường).
 - **Rationale**: rule Semgrep có thể gắn thẻ OWASP theo bản 2021 (A03), không chỉ bản 2025.
 
 ## Tìm nơi gọi hàm (phase 2)
