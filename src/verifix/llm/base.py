@@ -23,3 +23,11 @@ class LLMProvider(Protocol):
     def complete(
         self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
     ) -> LLMResponse: ...
+
+
+class LLMError(Exception):
+    """Gọi model thất bại (SDK đã tự retry)."""
+
+
+class LLMAuthError(LLMError):
+    """Thiếu hoặc sai thông tin đăng nhập, sai tên model: exit code 3."""

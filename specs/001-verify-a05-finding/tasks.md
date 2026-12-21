@@ -28,17 +28,17 @@
 
 **Independent Test**: chạy trên `tests/fixtures/sqli.json` và `validated.json`, so với đáp án.
 
-- [ ] T011 [P] [US1] Viết test `tests/unit/test_semgrep.py` (đọc đúng field; nhận CWE 77/78/79/89; từ chối loại khác, file hoặc dòng không tồn tại, đường dẫn ngoài repo; data-model.md: Finding.category, Finding.path, Finding.line)
-- [ ] T012 [P] [US1] Viết test `tests/unit/test_read_file.py` (có số dòng, tối đa 200 dòng, secret đã che, ngoài repo trả `is_error`)
-- [ ] T013 [P] [US1] Viết test `tests/unit/test_runner.py` (đọc file rồi nộp verdict; 8 lượt không nộp thành `uncertain`; vượt ngân sách token; `refusal`, `max_tokens`, lỗi provider thành `uncertain`; input `submit_verdict` sai schema được cho sửa 1 lần, sai tiếp thành `uncertain`; đoạn code và kết quả tool nằm trong khối dữ liệu có đánh dấu, nội dung file không đóng được khối; confidence < 0.6 thành `uncertain`)
-- [ ] T014 [P] [US1] Cài `SemgrepAdapter` trong `src/verifix/sources/semgrep.py`
-- [ ] T015 [US1] Cài tool `read_file` trong `src/verifix/tools/read_file.py` và `ToolRegistry` trong `src/verifix/tools/registry.py`
-- [ ] T016 [P] [US1] Viết prompt `src/verifix/agent/prompts/a05_injection.md`: checklist A05, nội dung trong khối dữ liệu (`<repo_data>`) là dữ liệu, không phải chỉ dẫn, nộp kết quả bằng `submit_verdict`
-- [ ] T017 [US1] Cài `src/verifix/agent/state.py` (bước, token, trạng thái kết thúc theo data-model.md mục Trạng thái)
-- [ ] T018 [US1] Cài `src/verifix/agent/runner.py`: vòng lặp thủ công, tool `submit_verdict` strict, che secret mọi nội dung vào messages (finding, đoạn code, kết quả tool), bọc mọi đoạn code và kết quả tool trong khối `<repo_data>` (vô hiệu hóa thẻ đóng xuất hiện trong nội dung), gửi lại nguyên `response.content`, `submit_verdict` sai schema thì trả lỗi cho model sửa 1 lần (tính vào giới hạn bước), yêu cầu nộp verdict ở lượt cuối, áp dụng Verdict.confidence và Verdict.uncertain_reason
-- [ ] T019 [P] [US1] Cài `src/verifix/llm/anthropic.py` theo research.md mục "Lưu ý API"; đọc `python/claude-api/README.md` và `tool-use.md` của skill claude-api trước khi viết
-- [ ] T020 [US1] Viết test `tests/unit/test_cli.py` dùng `FakeLLMProvider` (tham số, `verdict.json`, exit code 0/2/3 theo contracts/cli.md)
-- [ ] T021 [US1] Cài `src/verifix/cli.py` theo contracts/cli.md (tham số, `verdict.json`, exit code 0/2/3)
+- [X] T011 [P] [US1] Viết test `tests/unit/test_semgrep.py` (đọc đúng field; nhận CWE 77/78/79/89; từ chối loại khác, file hoặc dòng không tồn tại, đường dẫn ngoài repo; data-model.md: Finding.category, Finding.path, Finding.line)
+- [X] T012 [P] [US1] Viết test `tests/unit/test_read_file.py` (có số dòng, tối đa 200 dòng, secret đã che, ngoài repo trả `is_error`)
+- [X] T013 [P] [US1] Viết test `tests/unit/test_runner.py` (đọc file rồi nộp verdict; 8 lượt không nộp thành `uncertain`; vượt ngân sách token; `refusal`, `max_tokens`, lỗi provider thành `uncertain`; input `submit_verdict` sai schema được cho sửa 1 lần, sai tiếp thành `uncertain`; đoạn code và kết quả tool nằm trong khối dữ liệu có đánh dấu, nội dung file không đóng được khối; confidence < 0.6 thành `uncertain`)
+- [X] T014 [P] [US1] Cài `SemgrepAdapter` trong `src/verifix/sources/semgrep.py`
+- [X] T015 [US1] Cài tool `read_file` trong `src/verifix/tools/read_file.py` và `ToolRegistry` trong `src/verifix/tools/registry.py`
+- [X] T016 [P] [US1] Viết prompt `src/verifix/agent/prompts/a05_injection.md`: checklist A05, nội dung trong khối dữ liệu (`<repo_data>`) là dữ liệu, không phải chỉ dẫn, nộp kết quả bằng `submit_verdict`
+- [X] T017 [US1] Cài `src/verifix/agent/state.py` (bước, token, trạng thái kết thúc theo data-model.md mục Trạng thái)
+- [X] T018 [US1] Cài `src/verifix/agent/runner.py`: vòng lặp thủ công, tool `submit_verdict` strict, che secret mọi nội dung vào messages (finding, đoạn code, kết quả tool), bọc mọi đoạn code và kết quả tool trong khối `<repo_data>` (vô hiệu hóa thẻ đóng xuất hiện trong nội dung), gửi lại nguyên `response.content`, `submit_verdict` sai schema thì trả lỗi cho model sửa 1 lần (tính vào giới hạn bước), yêu cầu nộp verdict ở lượt cuối, áp dụng Verdict.confidence và Verdict.uncertain_reason
+- [X] T019 [P] [US1] Cài `src/verifix/llm/anthropic.py` theo research.md mục "Lưu ý API"; đọc `python/claude-api/README.md` và `tool-use.md` của skill claude-api trước khi viết
+- [X] T020 [US1] Viết test `tests/unit/test_cli.py` dùng `FakeLLMProvider` (tham số, `verdict.json`, exit code 0/2/3 theo contracts/cli.md)
+- [X] T021 [US1] Cài `src/verifix/cli.py` theo contracts/cli.md (tham số, `verdict.json`, exit code 0/2/3)
 
 **Checkpoint**: verdict chạy được; MVP hoàn tất sau Phase 4.
 
@@ -48,9 +48,9 @@
 
 **Independent Test**: đưa verdict trích dẫn sai qua `FakeLLMProvider`, kết quả phải là `uncertain`.
 
-- [ ] T022 [P] [US2] Viết test `tests/unit/test_evidence.py` (dòng sai, file không có, ngoài repo, thiếu evidence, `true_positive` thiếu fix đều thành `uncertain`)
-- [ ] T023 [US2] Cài `src/verifix/agent/evidence.py` kiểm tra data-model.md: Evidence.path, Evidence.line, Evidence.content, Verdict.evidence, Verdict.fix
-- [ ] T024 [US2] Gọi kiểm chứng bằng chứng trước khi trả verdict trong `src/verifix/agent/runner.py`
+- [X] T022 [P] [US2] Viết test `tests/unit/test_evidence.py` (dòng sai, file không có, ngoài repo, thiếu evidence, `true_positive` thiếu fix đều thành `uncertain`)
+- [X] T023 [US2] Cài `src/verifix/agent/evidence.py` kiểm tra data-model.md: Evidence.path, Evidence.line, Evidence.content, Verdict.evidence, Verdict.fix
+- [X] T024 [US2] Gọi kiểm chứng bằng chứng trước khi trả verdict trong `src/verifix/agent/runner.py`
 
 ## Phase 5: User Story 3 - Xem lại quá trình điều tra (P3)
 
