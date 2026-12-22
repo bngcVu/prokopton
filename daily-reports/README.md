@@ -1,0 +1,20 @@
+# Báo cáo hằng ngày
+
+## Cách viết báo cáo
+
+1. Sao chép [`TEMPLATE.md`](TEMPLATE.md) thành `YYYY-MM/YYYY-MM-DD.md` (ví dụ `2026-12/2026-12-22.md`).
+2. Điền 4 mục: Đã làm (kèm link commit hoặc file), Học được, Kế hoạch ngày mai, Khó khăn / cần hỗ trợ.
+3. Thêm một dòng vào bảng bên dưới, dòng mới nhất đặt trên cùng.
+4. Commit với message `docs(daily): YYYY-MM-DD`.
+
+Báo cáo tuần viết theo [`weekly/TEMPLATE.md`](weekly/TEMPLATE.md), đặt trong `weekly/`.
+
+## Tháng 12/2026
+
+| Ngày | Báo cáo |
+|---|---|
+| 22/12 | [2026-12-22](2026-12/2026-12-22.md) |
+| 21/12 | [2026-12-21](2026-12/2026-12-21.md) |
+| 20/12 | [2026-12-20](2026-12/2026-12-20.md) |
+| 19/12 | [2026-12-19](2026-12/2026-12-19.md) |
+| 18/12 | [2026-12-18](2026-12/2026-12-18.md) |
