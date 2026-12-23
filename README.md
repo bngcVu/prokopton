@@ -8,6 +8,7 @@
 |---|---|
 | [`daily-reports/`](daily-reports/) | Báo cáo hằng ngày |
 | [`notes/`](notes/) | Ghi chú kiến thức theo chủ đề |
+| [`practice/`](practice/) | Luyện tập theo chủ đề |
 | [`project/`](project/) | Code dự án |
 
 ## Trạng thái
