@@ -2,6 +2,8 @@
 
 Ghi chú chi tiết theo chủ đề, dùng lại nhiều lần. Báo cáo ngày chỉ tóm tắt ngắn ở mục "Học được" và link về đây.
 
+Bài tập code đi kèm các ghi chú này nằm trong [`practice/`](../practice/README.md).
+
 ## Cách thêm ghi chú
 
 1. Tạo file `ten-chu-de.md` trong thư mục này (tên viết thường, nối bằng dấu gạch ngang).
@@ -12,3 +14,6 @@ Ghi chú chi tiết theo chủ đề, dùng lại nhiều lần. Báo cáo ngày
 
 | Chủ đề | File |
 |---|---|
+| Interactive LMS và game center (nghiên cứu 25/12) | [interactive-lms-game-center.md](interactive-lms-game-center.md) |
+| SOLID: 5 nguyên tắc thiết kế hướng đối tượng | [SOLID.md](SOLID.md) |
+| Nền tảng OOP: 4 tính chất, interface và abstract class, coupling và cohesion | [OOP_BASIC.md](OOP_BASIC.md) |
