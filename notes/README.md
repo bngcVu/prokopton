@@ -17,3 +17,4 @@ Bài tập code đi kèm các ghi chú này nằm trong [`practice/`](../practic
 | Interactive LMS và game center (nghiên cứu 25/12) | [interactive-lms-game-center.md](interactive-lms-game-center.md) |
 | SOLID: 5 nguyên tắc thiết kế hướng đối tượng | [SOLID.md](SOLID.md) |
 | Nền tảng OOP: 4 tính chất, interface và abstract class, coupling và cohesion | [OOP_BASIC.md](OOP_BASIC.md) |
+| Database design: sơ đồ kế hoạch học 26/12 (Xmind) | [database-design-mindmap.xmind](database-design-mindmap.xmind), [bản Markdown](database-design-mindmap.md) |
