@@ -1,0 +1,117 @@
+# API documents và Architecture & Code structures: kế hoạch học 27/12
+
+## API documents
+- OpenAPI document
+  - Là gì
+    - Chuẩn mô tả REST API bằng file YAML hoặc JSON, máy đọc được
+    - Là hợp đồng giữa backend và frontend, làm tài liệu và sinh code từ cùng một nguồn
+    - Phiên bản: 3.0.x và 3.1 (3.1 dùng JSON Schema 2020-12)
+  - Cấu trúc file
+    - openapi: số phiên bản của chuẩn
+    - info: tên, mô tả, version của API
+    - servers: địa chỉ gốc (dev, staging, production)
+    - paths: từng đường dẫn và phương thức (GET, POST, PUT, PATCH, DELETE)
+    - components: phần dùng lại
+      - schemas: kiểu dữ liệu của request và response
+      - parameters, responses, securitySchemes
+    - security: cách xác thực (API key, Bearer JWT, OAuth2)
+    - tags: nhóm endpoint cho dễ đọc
+  - Mô tả một endpoint
+    - summary và operationId
+    - parameters: path, query, header
+    - requestBody: kiểu nội dung và schema
+    - responses: mã trạng thái (200, 201, 400, 401, 404, 500) và schema
+    - Tái sử dụng bằng $ref trỏ tới components
+  - Cách làm việc
+    - Design-first: viết spec trước, hai bên code theo spec
+    - Code-first: viết code, sinh spec từ annotation
+  - Công cụ
+    - Swagger Editor: soạn và kiểm tra spec
+    - Swagger UI, Redoc: hiển thị tài liệu, thử gọi API
+    - Postman: nhập spec để test
+    - Codegen: sinh client và server stub
+  - Thực hành nên làm
+    - Đặt tên endpoint dạng danh từ số nhiều, ví dụ /users
+    - Thống nhất định dạng lỗi
+    - Ghi version API (/v1/...)
+  - Tự kiểm tra
+    - Spec khác tài liệu viết tay ở điểm nào
+    - Khi nào chọn design-first
+
+## Architecture và Code structures
+- N-tiers
+  - Là gì
+    - Chia ứng dụng thành các tầng theo trách nhiệm
+    - Layer là chia logic trong code, tier là chia theo máy chạy khác nhau
+  - Mô hình 3 tầng
+    - Presentation: giao diện hoặc controller, nhận request, trả response
+    - Business (service): quy tắc nghiệp vụ
+    - Data (repository): truy cập database
+  - Quy tắc
+    - Tầng trên gọi tầng dưới, không gọi ngược
+    - Không bỏ qua tầng (controller không truy vấn database trực tiếp)
+  - Ưu điểm
+    - Dễ hiểu, dễ chia việc, dễ thay đổi database
+  - Nhược điểm
+    - Dễ thành khối lớn khi dự án to
+    - Logic hay bị đổ về tầng service
+    - Thêm tính năng phải sửa qua nhiều tầng
+  - Liên hệ SOLID: DIP (tầng trên phụ thuộc interface của tầng dưới)
+  - Tự kiểm tra
+    - Layer khác tier thế nào
+    - Vì sao controller không nên chứa nghiệp vụ
+- Clean code
+  - Đặt tên
+    - Tên nói lên ý định, không viết tắt khó hiểu
+    - Hàm là động từ, class là danh từ
+  - Hàm
+    - Ngắn, làm một việc
+    - Ít tham số (nên từ 3 trở xuống)
+    - Một mức trừu tượng trong một hàm
+  - Nguyên tắc
+    - DRY: không lặp lại logic
+    - KISS: giữ đơn giản
+    - YAGNI: không làm thứ chưa cần
+    - SOLID đã học
+  - Chú thích và định dạng
+    - Code tự giải thích, chú thích để nói lý do chứ không nói code làm gì
+    - Định dạng thống nhất trong cả nhóm
+  - Xử lý lỗi
+    - Dùng exception rõ ràng, tránh trả về null và mã lỗi mơ hồ
+  - Code smell
+    - Hàm quá dài, class quá lớn, lặp code, tham số quá nhiều
+    - Sửa bằng refactoring, có test bảo vệ
+  - Code quality
+    - Có test, đo độ phủ, review code, dùng linter
+  - Clean Architecture (liên quan)
+    - Quy tắc phụ thuộc: phụ thuộc hướng vào trong, nghiệp vụ không biết framework
+    - Các vòng: Entities, Use cases, Interface adapters, Frameworks
+  - Tự kiểm tra
+    - Chỉ ra 3 code smell trong code cũ của mình và cách sửa
+- Modular monolithic
+  - Là gì
+    - Một ứng dụng triển khai một khối, bên trong chia module theo nghiệp vụ
+    - Mỗi module như một dịch vụ nhỏ nhưng chạy chung một tiến trình
+  - Cách chia
+    - Theo nghiệp vụ (user, order, payment), không theo kỹ thuật (controller, service)
+    - Mỗi module có API công khai, phần còn lại ẩn
+  - Quy tắc
+    - Module không truy cập bảng dữ liệu của module khác
+    - Giao tiếp qua interface hoặc event nội bộ
+    - Không phụ thuộc vòng giữa các module
+  - Cấu trúc thư mục
+    - Package by feature: mỗi module chứa đủ controller, service, repository
+    - So với package by layer: gom theo tầng kỹ thuật
+  - So sánh
+    - Monolith truyền thống: một khối, module dính chặt
+    - Modular monolithic: một khối, ranh giới module rõ
+    - Microservices: nhiều dịch vụ tách biệt, triển khai riêng
+  - Ưu điểm
+    - Đơn giản triển khai và debug, ranh giới rõ, dễ tách service sau này
+  - Nhược điểm
+    - Cần kỷ luật giữ ranh giới, vẫn scale cả khối
+  - Khi nào chọn
+    - Nhóm nhỏ, sản phẩm đang phát triển, chưa cần scale từng phần
+  - Tự kiểm tra
+    - Modular monolithic khác monolith thường ở đâu
+    - Khi nào nên chuyển sang microservices

@@ -2,38 +2,93 @@
 
 ## Normalization (chuẩn hoá)
 - Mục tiêu
-  - Giảm dữ liệu trùng lặp
-  - Tránh lỗi thêm, sửa, xoá (anomaly)
+  - Giảm dữ liệu trùng lặp, giữ dữ liệu nhất quán
+  - Tránh 3 lỗi
+    - Insert anomaly: không thêm được dữ liệu vì thiếu dữ liệu khác
+    - Update anomaly: sửa một chỗ, quên chỗ khác
+    - Delete anomaly: xoá dữ liệu này mất luôn dữ liệu kia
+- Khái niệm nền
+  - Khoá chính, khoá ngoại, khoá ứng viên, khoá ghép
+  - Phụ thuộc hàm: A xác định B (MaKH xác định TenKH)
 - Các dạng chuẩn
-  - 1NF: mỗi ô chỉ một giá trị
-  - 2NF: không phụ thuộc một phần vào khoá chính
-  - 3NF: không phụ thuộc bắc cầu
+  - 1NF
+    - Mỗi ô chỉ một giá trị, không có nhóm cột lặp
+    - Ví dụ: cột "SĐT" chứa nhiều số thì tách thành bảng riêng
+  - 2NF
+    - Đã đạt 1NF
+    - Cột không khoá phải phụ thuộc toàn bộ khoá chính (xét khi khoá ghép)
+    - Ví dụ: bảng (MaDon, MaSP) có TenSP chỉ phụ thuộc MaSP thì tách bảng sản phẩm
+  - 3NF
+    - Đã đạt 2NF
+    - Không có phụ thuộc bắc cầu giữa các cột không khoá
+    - Ví dụ: MaKH xác định ThanhPho, ThanhPho xác định Tinh thì tách bảng
   - BCNF
-- Ví dụ: tách bảng đơn hàng thành khách hàng, đơn hàng, chi tiết đơn
+    - Mọi định thức phải là khoá ứng viên, chặt hơn 3NF
+- Ví dụ tổng hợp
+  - Một bảng đơn hàng chứa cả thông tin khách và sản phẩm
+  - Tách thành khách hàng, đơn hàng, chi tiết đơn hàng, sản phẩm
+- Ưu điểm và nhược điểm
+  - Được: dữ liệu sạch, ít tốn chỗ, dễ sửa
+  - Mất: nhiều bảng, nhiều JOIN, truy vấn đọc chậm hơn
+- Tự kiểm tra
+  - Chuẩn hoá một bảng cho trước từ 1NF lên 3NF
+  - Phân biệt 2NF với 3NF
 
 ## Denormalization (phi chuẩn hoá)
+- Là gì
+  - Cố ý đưa lại dữ liệu trùng để đọc nhanh hơn
+  - Làm sau khi đã chuẩn hoá, không bỏ qua chuẩn hoá
 - Khi nào dùng
-  - Đọc nhiều hơn ghi
-  - Báo cáo, thống kê
-- Đánh đổi
-  - Được: truy vấn nhanh, ít JOIN
-  - Mất: dữ liệu trùng, khó giữ nhất quán
+  - Hệ thống đọc nhiều hơn ghi
+  - Báo cáo, thống kê, dashboard
+  - JOIN quá nhiều gây chậm đã đo được
 - Kỹ thuật
-  - Nhân bản cột
-  - Bảng tổng hợp
+  - Nhân bản cột (lưu TenKH trong bảng đơn hàng)
+  - Cột tính sẵn (tổng tiền đơn)
+  - Bảng tổng hợp, materialized view
+  - Gộp bảng quan hệ 1-1
+- Đánh đổi
+  - Được: ít JOIN, truy vấn nhanh
+  - Mất: dữ liệu trùng, khó giữ nhất quán, ghi phức tạp hơn
+  - Cần cơ chế cập nhật (trigger, job, logic ứng dụng)
+- So sánh với chuẩn hoá
+  - OLTP (ghi nhiều, giao dịch) thiên về chuẩn hoá
+  - OLAP (đọc, phân tích) thiên về phi chuẩn hoá
+- Tự kiểm tra
+  - Cho một ví dụ nên phi chuẩn hoá và một ví dụ không nên
+  - Làm sao giữ dữ liệu trùng luôn đúng
 
 ## Fact và Dimension tables
+- Bối cảnh
+  - Dùng trong kho dữ liệu (data warehouse) và phân tích
+  - Tổ chức dữ liệu để trả lời câu hỏi kiểu "doanh thu theo tháng, theo vùng"
 - Fact table
-  - Chứa số đo (số lượng, điểm, doanh thu)
-  - Khoá ngoại tới các dimension
-  - Grain: một dòng đại diện cho cái gì
+  - Lưu sự kiện đo được (một lần bán, một lượt chơi)
+  - Gồm khoá ngoại tới các dimension và các số đo (measure)
+  - Grain: một dòng đại diện cho cái gì, phải chốt đầu tiên
+  - Loại số đo
+    - Additive: cộng được theo mọi chiều (doanh thu)
+    - Semi-additive: chỉ cộng theo một số chiều (số dư tài khoản)
+    - Non-additive: không cộng được (tỉ lệ, phần trăm)
+  - Bảng rất lớn, ít cột, nhiều dòng
 - Dimension table
-  - Chứa thuộc tính mô tả (người dùng, thời gian, sản phẩm)
+  - Lưu thuộc tính mô tả để lọc, nhóm (khách hàng, sản phẩm, thời gian)
+  - Ít dòng hơn fact, nhiều cột chữ
+  - Surrogate key: khoá nhân tạo thay cho khoá nghiệp vụ
+  - Dimension thời gian: ngày, tuần, tháng, quý, năm
+  - Slowly Changing Dimension
+    - Type 1: ghi đè giá trị cũ
+    - Type 2: thêm dòng mới, giữ lịch sử
 - Mô hình
   - Star schema
+    - Fact ở giữa, dimension xung quanh, dimension đã phi chuẩn hoá
+    - Truy vấn đơn giản, nhanh
   - Snowflake schema
-
-## Áp dụng vào game center (dự kiến, cần xác nhận)
-- Bộ nội dung dùng lại cho nhiều game
-- Điểm số và bảng xếp hạng
-- Câu hỏi: phần nào cần chuẩn hoá, phần nào nên phi chuẩn hoá
+    - Dimension được chuẩn hoá thành nhiều bảng con
+    - Tiết kiệm chỗ, nhưng nhiều JOIN hơn
+- Ví dụ
+  - fact_sales: date_key, customer_key, product_key, quantity, amount
+  - dim_customer, dim_product, dim_date
+- Tự kiểm tra
+  - Xác định grain cho một bài toán
+  - Chọn star hay snowflake và giải thích
