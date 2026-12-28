@@ -1,0 +1,98 @@
+# Sequence diagram và ER diagram: kế hoạch học 29/12
+
+## Sequence diagram
+- Là gì
+  - Sơ đồ tương tác UML, các bên gửi message theo thứ tự thời gian
+  - Mô tả MỘT kịch bản cụ thể
+  - Trục dọc là thời gian, trục ngang là các bên tham gia
+  - Liên hệ C4: Dynamic diagram mô tả cùng ý
+- Thành phần
+  - Participant, Actor: bên tham gia
+  - Lifeline: đường nét đứt theo thời gian
+  - Activation bar: khoảng thời gian đang xử lý
+  - Message: mũi tên giữa hai lifeline
+  - Return message: nét đứt, đầu mở
+  - Self message: tự gọi chính mình
+  - Create, Destroy: tạo và huỷ đối tượng
+- Loại message
+  - Synchronous: mũi tên đặc, bên gửi chờ kết quả
+  - Asynchronous: mũi tên đầu mở, không chờ (queue, event)
+  - Return: trả kết quả
+- Combined fragment
+  - alt: chọn một nhánh (if/else)
+  - opt: chạy nếu điều kiện đúng
+  - loop: lặp theo điều kiện hoặc loop(n)
+  - par: các nhánh chạy song song
+  - ref: tham chiếu sơ đồ khác
+- Cách vẽ
+  - Chọn một kịch bản
+  - Liệt kê participant theo thứ tự xuất hiện
+  - Vẽ happy path trước
+  - Thêm nhánh lỗi bằng alt, opt, loop
+  - Tên message là động từ, có endpoint
+  - Kiểm tra mỗi lời gọi có return
+- Lỗi thường gặp
+  - Nhồi nhiều use case vào một sơ đồ
+  - Vẽ mọi hàm thay vì tương tác quan trọng
+  - Tên participant không khớp sơ đồ C4
+  - Nhầm đồng bộ và bất đồng bộ
+  - Quá nhiều participant
+- Công cụ: Mermaid, PlantUML, draw.io
+
+## ER diagram
+- Là gì
+  - Mô tả cấu trúc dữ liệu: thực thể, thuộc tính, quan hệ
+  - Bước thiết kế trước khi tạo bảng
+  - Liên hệ Database design (normalization)
+- Thành phần
+  - Entity: thành một bảng
+  - Attribute: thành một cột
+  - Relationship: liên kết giữa thực thể
+  - Primary key: định danh một dòng
+  - Foreign key: trỏ tới PK bảng khác
+  - Participation: bắt buộc hoặc tuỳ chọn
+- Loại thuộc tính
+  - Đơn giản và phức hợp
+  - Đơn trị và đa trị
+  - Suy diễn
+  - Khoá
+- Cardinality
+  - 1-1: FK có UNIQUE hoặc gộp bảng
+  - 1-N: FK ở bảng phía nhiều
+  - N-N: bảng trung gian, PK kép
+- Ký hiệu
+  - Chen: chữ nhật, elip, hình thoi
+  - Crow's foot: chân chim, phổ biến trong thực tế
+    - || đúng một
+    - o| không hoặc một
+    - }o không hoặc nhiều
+    - }| một hoặc nhiều
+- Thực thể yếu
+  - Không tự xác định bằng thuộc tính của mình
+  - Khoá mượn PK của thực thể cha
+  - Ví dụ: lesson thuộc course
+- Từ ER sang bảng
+  - Entity thành bảng, chọn PK
+  - 1-N: FK phía nhiều
+  - N-N: tạo bảng trung gian
+  - 1-1: FK có UNIQUE
+  - Kiểm tra 1NF, 2NF, 3NF
+- Lỗi thường gặp
+  - Nhét danh sách id vào một cột
+  - Đặt FK sai phía
+  - Thiếu cardinality và tính bắt buộc
+  - Đặt tên không nhất quán
+- Công cụ: Mermaid, dbdiagram.io, draw.io, MySQL Workbench
+
+## So sánh các sơ đồ
+- C4: hệ thống gồm gì
+- Sequence: chạy theo thứ tự nào
+- ER: dữ liệu tổ chức ra sao
+- Deployment: chạy ở đâu
+
+## Áp dụng cho LMS
+- Sequence: đăng nhập, đăng ký khoá học, nộp bài, thanh toán
+- ER: User, Course, Lesson, Enrollment, Quiz
+- Thực hành: practice/architecture
+  - Đề luyện Sequence và ER
+  - Schema SQL chạy bằng SQLite
