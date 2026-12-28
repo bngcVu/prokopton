@@ -19,3 +19,4 @@ Bài tập code đi kèm các ghi chú này nằm trong [`practice/`](../practic
 | Nền tảng OOP: 4 tính chất, interface và abstract class, coupling và cohesion | [OOP_BASIC.md](OOP_BASIC.md) |
 | Database design: sơ đồ kế hoạch học 26/12 (Xmind) | [database-design-mindmap.xmind](database-design-mindmap.xmind), [bản Markdown](database-design-mindmap.md) |
 | API documents và Architecture: sơ đồ kế hoạch học 27/12 (Xmind) | [architecture-api-mindmap.xmind](architecture-api-mindmap.xmind), [bản Markdown](architecture-api-mindmap.md) |
+| C4 model: Context, Containers, Components, Classes (học 28/12) | [c4-model.md](c4-model.md) |
