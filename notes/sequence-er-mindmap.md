@@ -38,6 +38,33 @@
   - Nhầm đồng bộ và bất đồng bộ
   - Quá nhiều participant
 - Công cụ: Mermaid, PlantUML, draw.io
+- Fragment mở rộng
+  - break: thoát sớm khỏi khối bao ngoài, dùng cho xử lý lỗi
+  - critical: vùng găng, một luồng tại một thời điểm
+  - neg: chuỗi không được xảy ra
+  - assert: chỉ chuỗi này hợp lệ
+  - seq, consider, ignore
+  - else: guard của nhánh còn lại trong alt
+  - ref, found message, lost message, state invariant
+- Cú pháp Mermaid
+  - Đồng bộ ->>, return -->>, bất đồng bộ -)
+  - autonumber, activate/deactivate, Note, box, rect
+  - create participant, destroy
+- Mẫu tương tác thực tế
+  - Timeout và thử lại
+  - Webhook: hệ thống ngoài gọi ngược
+  - Làm mới token (401 rồi refresh)
+  - Queue, event, saga
+- Từ sơ đồ sang code
+  - Mũi tên thành lời gọi: Controller, Service, Repository
+  - alt thành if/else, loop thành for
+  - Bất đồng bộ thành queue, @Async, event
+- Cách đọc sơ đồ lạ
+  - Tiêu đề, participant, đi từ trên xuống
+  - Chú ý nhánh lỗi và chỗ bất đồng bộ
+- Tiêu chí sơ đồ tốt
+  - Một kịch bản, khớp tên với C4
+  - Có nhánh lỗi, đúng đồng bộ và bất đồng bộ
 
 ## ER diagram
 - Là gì
@@ -83,6 +110,55 @@
   - Thiếu cardinality và tính bắt buộc
   - Đặt tên không nhất quán
 - Công cụ: Mermaid, dbdiagram.io, draw.io, MySQL Workbench
+- Ba mức mô hình
+  - Conceptual: thực thể chính, độc lập công nghệ
+  - Logical: thêm thuộc tính, khoá, chuẩn hoá
+  - Physical: SQL DDL, kiểu dữ liệu, index
+- Các loại khoá
+  - Super key, candidate key, primary key, alternate key
+  - Composite key, foreign key
+  - Natural key: có ý nghĩa ngoài đời
+  - Surrogate key: do hệ thống sinh, ổn định
+  - Thường: PK surrogate và UNIQUE cho natural key
+- Quan hệ đặc biệt
+  - Đệ quy: khoá tiên quyết, bình luận cha
+  - Ba ngôi: một bảng trung gian ba FK
+  - Identifying và non-identifying
+  - Participation: bắt buộc hoặc tuỳ chọn
+- Supertype và subtype
+  - Ví dụ: USER, STUDENT, INSTRUCTOR
+  - Disjoint hay overlapping
+  - Complete hay partial
+  - Discriminator
+  - Hiện thực: single table, class table, concrete table
+- Chuẩn hoá
+  - 1NF: giá trị nguyên tử
+  - 2NF: không phụ thuộc một phần vào khoá
+  - 3NF: không phụ thuộc bắc cầu
+  - Denormalization chỉ cân nhắc sau khi chuẩn hoá
+- Ràng buộc
+  - PK, FK, NOT NULL, UNIQUE, CHECK, DEFAULT
+  - Khi xoá: RESTRICT, CASCADE, SET NULL
+  - Soft delete: deleted_at
+- Index
+  - Đánh cho cột FK và cột hay WHERE, JOIN
+  - Quá nhiều index làm ghi chậm
+  - Kiểm tra bằng EXPLAIN
+- Quy ước đặt tên
+  - snake_case, PK dạng bảng_id
+  - Tránh từ khoá: user, order, group
+  - Cột kiểm toán: created_at, updated_at
+- Truy vấn trên schema LMS
+  - JOIN ba bảng
+  - LEFT JOIN và GROUP BY đếm chỗ trống
+  - NOT EXISTS tìm học viên chưa đăng ký
+- Anti-pattern
+  - Danh sách trong một cột
+  - EAV
+  - Polymorphic association
+  - Bảng quá nhiều cột
+  - FLOAT cho tiền
+- ER và NoSQL: embed thay vì tách bảng
 
 ## So sánh các sơ đồ
 - C4: hệ thống gồm gì
