@@ -24,3 +24,4 @@ Bài tập code đi kèm các ghi chú này nằm trong [`practice/`](../practic
 | Sequence diagram (học 29/12) | [sequence-diagram.md](sequence-diagram.md) |
 | ER diagram (học 29/12) | [er-diagram.md](er-diagram.md) |
 | Sequence và ER: sơ đồ mindmap (Xmind) | [sequence-er-mindmap.xmind](sequence-er-mindmap.xmind), [bản Markdown](sequence-er-mindmap.md) |
+| Components: Frontend và Backend (học 30–31/12) | [components-frontend-backend.md](components-frontend-backend.md) |
